@@ -213,7 +213,7 @@ DOCS = [{'src': '/data/AI-Inference-Deep-Dive.md',
   'category': '模型时间线',
   'hero': '模型发布时间时间线',
   'subtitle': '2022—2026 九大阵营主线公开模型的首次发布与开放形态',
-  'meta': '2022-01—2026-10-20 · 126 条记录 · 审校日期 2026-10-20',
+  'meta': '2022-01—2026-12-02 · 135 条记录 · 审校日期 2026-12-02',
   'summary': '按首次公开日期整理九个模型阵营的主线版本，并支持按供应商、年份、多模态和开放权重筛选及 CSV/JSON/Markdown 导出。',
   'footer': '事实来源为 <a '
             'href="/model_release_timeline.md">model_release_timeline.md</a>；每条记录保留对应的官方公告、模型页、技术报告或官方仓库链接。',
