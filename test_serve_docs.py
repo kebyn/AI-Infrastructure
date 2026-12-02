@@ -561,7 +561,7 @@ class PageBrowserTest(unittest.TestCase):
         self.assertIn("multimodal=yes", self.page.url)
         self.assertTrue(rows.evaluate_all("nodes => nodes.every(node => node.dataset.multimodal === 'yes')"))
         self.page.click("#timeline-clear-filters")
-        self.assertEqual(rows.count(), 126)
+        self.assertEqual(rows.count(), 135)
         self.assertNotIn("supplier=", self.page.url)
         self.page.locator('input[data-filter="supplier"][value="Xiaomi / MiMo"]').check()
         self.page.locator('input[data-filter="year"][value="2022"]').check()
@@ -712,7 +712,7 @@ class RenderDocLayoutTest(unittest.TestCase):
         self.assertEqual(doc["href"], "/model_release_timeline.html")
         self.assertEqual(doc["title"], "模型发布时间时间线")
         self.assertEqual(doc["hero"], "模型发布时间时间线")
-        self.assertIn("2026-10-20", doc["meta"])
+        self.assertIn("2026-12-02", doc["meta"])
         self.assertIn("筛选", doc["summary"])
         self.assertIn("导出", doc["summary"])
         self.assertIn("model_release_timeline.md", doc["footer"])
@@ -729,12 +729,12 @@ class RenderDocLayoutTest(unittest.TestCase):
 
         self.assertIn("模型发布时间时间线", html)
         self.assertIn('/model_release_timeline.html', html)
-        self.assertIn("2026-10-20", html)
+        self.assertIn("2026-12-02", html)
 
-    def test_timeline_source_has_126_rows_and_rendered_rows_have_filter_metadata(self):
+    def test_timeline_source_has_135_rows_and_rendered_rows_have_filter_metadata(self):
         source = Path(__file__).resolve().parent / "model_release_timeline.md"
         source_rows = re.findall(r"^\| 20", source.read_text(encoding="utf-8"), re.M)
-        self.assertEqual(len(source_rows), 126)
+        self.assertEqual(len(source_rows), 135)
 
         doc = next(doc for doc in serve_docs.DOCS if doc.get("type") == "timeline")
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -747,7 +747,7 @@ class RenderDocLayoutTest(unittest.TestCase):
             r'data-multimodal="(yes|no)" data-open-source="(yes|no)">',
             html,
         )
-        self.assertEqual(len(rendered_rows), 126)
+        self.assertEqual(len(rendered_rows), 135)
         self.assertEqual(
             {row[0] for row in rendered_rows},
             {"2022", "2023", "2024", "2025", "2026"},
