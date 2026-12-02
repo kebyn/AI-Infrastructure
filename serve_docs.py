@@ -50,34 +50,34 @@ DOCS = [{'src': '/data/AI-Inference-Deep-Dive.md',
   'category': '推理与压测',
   'hero': '推理系统与压测深度文档',
   'subtitle': '公共概念、Mooncake、Dynamo、压测工具与组合选型',
-  'meta': 'Mooncake v0.3.13.post1 · Dynamo v1.5.1 source@2093662 · ModelExpress v0.7.0 · AIPerf '
-          'v0.13.0 · GuideLLM v0.7.4 · inference-perf v0.7.0 · SGLang v0.5.21 · vLLM v0.31.0 · '
-          'EvalScope v1.13.0 · 2026-10-20',
+  'meta': 'Mooncake v0.3.14 · Dynamo v1.7.0 source@1a96a04 · ModelExpress v0.8.0 · AIPerf '
+          'v0.14.0 · GuideLLM v0.8.1 · inference-perf v0.7.1 · SGLang v0.5.23 · vLLM v0.34.0 · '
+          'EvalScope v1.15.1 · 2026-12-02',
   'summary': '覆盖 KVCache、P/D 分离、Mooncake Transfer Engine/Store/HiCache、Dynamo '
              'Router/Planner/ModelExpress，以及 AIPerf、SGLang Bench、vLLM Bench、EvalScope 的指标、trace 与 '
              'SLO/goodput。',
   'footer': '基于 <a href="https://kvcache-ai.github.io/Mooncake">Mooncake 官方文档</a> 与 <a '
-            'href="https://github.com/kvcache-ai/Mooncake/tree/719735896c86b56fabec6cf3e825fb2ea640597a">v0.3.13.post1 '
+            'href="https://github.com/kvcache-ai/Mooncake/tree/e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c">v0.3.14 '
             '源码</a> 整理 · 基于 <a '
-            'href="https://github.com/ai-dynamo/dynamo/tree/2093662a4d4e5fd318732935213dde08dc7be818">ai-dynamo/dynamo '
-            'v1.5.1 源码</a> 与 <a '
-            'href="https://github.com/ai-dynamo/modelexpress/tree/ac6d03a87a550c8188c3ed59f187b90d4f0554f5">ModelExpress '
-            'v0.7.0 源码</a> 与 <a href="https://docs.nvidia.com/dynamo/">NVIDIA Dynamo 官方文档</a> 整理 · '
+            'href="https://github.com/ai-dynamo/dynamo/tree/1a96a04cc606e5f36c5a473f5127cf9b860679c2">ai-dynamo/dynamo '
+            'v1.7.0 源码</a> 与 <a '
+            'href="https://github.com/ai-dynamo/modelexpress/tree/fd606d605178db96706bfd48f50851c744501a1d">ModelExpress '
+            'v0.8.0 源码</a> 与 <a href="https://docs.nvidia.com/dynamo/">NVIDIA Dynamo 官方文档</a> 整理 · '
             '<a '
-            'href="https://github.com/ai-dynamo/aiperf/tree/794f8bb75f8582f22e412d7e650fc71ca2a3d21a">AIPerf '
-            'v0.13.0 源码</a>、<a '
-            'href="https://github.com/vllm-project/guidellm/tree/291a6e609c3eb52d6eadcedecc7a056e396cd5eb">GuideLLM '
-            'v0.7.4 源码</a>、<a '
-            'href="https://github.com/kubernetes-sigs/inference-perf/tree/5804ea6b7ebd2bfceff29cf113311ed3af95146e">inference-perf '
-            'v0.7.0 源码</a>、<a '
+            'href="https://github.com/ai-dynamo/aiperf/tree/1f5db27cec9871aa95fb894f9c333b4102709753">AIPerf '
+            'v0.14.0 源码</a>、<a '
+            'href="https://github.com/vllm-project/guidellm/tree/597bc014ef78daeb11312374022430939b611f11">GuideLLM '
+            'v0.8.1 源码</a>、<a '
+            'href="https://github.com/kubernetes-sigs/inference-perf/tree/fb31686a48d79682f761a4620101b961c5052874">inference-perf '
+            'v0.7.1 源码</a>、<a '
             'href="https://github.com/sgl-project/genai-bench/tree/v0.0.5">genai-bench '
             'v0.0.5</a>、<a '
-            'href="https://github.com/sgl-project/sglang/tree/e00930c5489053f26d86b179cee0d087f846acbb">SGLang '
-            'Bench v0.5.21 源码</a>、<a '
-            'href="https://github.com/vllm-project/vllm/tree/db9527a46873454610df6dbedf79a36d6bf1a7f6/benchmarks">vLLM '
-            'Bench v0.31.0 源码</a> 与 <a '
-            'href="https://github.com/modelscope/evalscope/tree/498027686e6e3cf4eb32405a3fd21c65ff9237f1">EvalScope '
-            'v1.13.0 源码</a> 等官方资料整理'},
+            'href="https://github.com/sgl-project/sglang/tree/297e54fd105e974cdf401e5b4d20253a22c16f90">SGLang '
+            'Bench v0.5.23 源码</a>、<a '
+            'href="https://github.com/vllm-project/vllm/tree/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/benchmarks">vLLM '
+            'Bench v0.34.0 源码</a> 与 <a '
+            'href="https://github.com/modelscope/evalscope/tree/80b79a8c714739a3d4b745564174812cebce57dc">EvalScope '
+            'v1.15.1 源码</a> 等官方资料整理'},
  {'src': '/data/Kubernetes-AI-Platform-Deep-Dive.md',
   'dst': '/data/Kubernetes-AI-Platform-Deep-Dive.html',
   'href': '/Kubernetes-AI-Platform-Deep-Dive.html',
@@ -85,60 +85,60 @@ DOCS = [{'src': '/data/AI-Inference-Deep-Dive.md',
   'category': 'Kubernetes 平台',
   'hero': 'Kubernetes AI 平台深度文档',
   'subtitle': '版本演进、调度、GPU 设备、服务平台与统一组合选型',
-  'meta': 'Kubernetes v1.37.1 source@f78e722 · GPU Operator v26.7.2@5a9c8a8 · HAMi v2.10.0 · '
-          'Koordinator v1.8.0 · Kueue v0.20.2@296ec3db · Grove alpha.16@e33b8353 · KAI-Scheduler '
-          'v0.18.6@279f61c6 · Volcano v1.16.0@41f27d56（升级 v1.8.2 → v1.16.0） · KServe v0.21.0 '
-          'master@bb22cc4 website@71c8b22 · Kubeflow 26.03.1 · Kubernetes v1.38.0-alpha.2 仅作预览 · '
-          '2026-10-20',
+  'meta': 'Kubernetes v1.37.3 source@f81a9c5 · GPU Operator v26.7.3@dd9e4347 · HAMi v2.11.1 · '
+          'Koordinator v1.8.0 · Kueue v0.21.0@4a96ab96 · Grove v0.2.1-beta1@c9b6835b · KAI-Scheduler '
+          'v0.19.1@45ceacdc · Volcano v1.16.1@a2543678（升级 v1.8.2 → v1.16.1） · KServe v0.21.0 '
+          'master@6527334 website@45b1dc9 · Kubeflow 26.10.0 · Kubernetes v1.38.0-beta.0 仅作预览 · '
+          '2026-12-02',
   'summary': '覆盖 Kubernetes Blog/RSS、v1.37 DRA 扩展、Workload/PodGroup v1beta1、Gang/TAS、GPU '
              'Operator、HAMi、五类 AI 调度器、Volcano 升级、独立 KServe 与 Kubeflow 发行版，以及成熟度和组合合同。',
   'footer': '基于 <a '
             'href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/26.7/overview.html">NVIDIA '
             'GPU Operator 26.7 官方文档</a> 与 <a '
-            'href="https://github.com/NVIDIA/gpu-operator/releases/tag/v26.7.2">NVIDIA GPU Operator '
-            'v26.7.2 Release</a>、<a '
-            'href="https://github.com/NVIDIA/gpu-operator/tree/9ae64a28deb145182fc0def6f4ceb23fdd3aba79">tag object</a> 与 <a '
-            'href="https://github.com/NVIDIA/gpu-operator/tree/5a9c8a8b3f5bac7fb06ad3c2a05771fceb8b4832">v26.7.2 exact source</a> 整理 · 基于 <a '
-            'href="https://github.com/Project-HAMi/HAMi/tree/4707fb02c91c545bc7343ce26dba4c32919f9a3e">Project-HAMi/HAMi '
-            'v2.10.0</a> 与 <a href="https://project-hami.io/docs">HAMi 官方文档</a> 整理 · 基于 <a '
+            'href="https://github.com/NVIDIA/gpu-operator/releases/tag/v26.7.3">NVIDIA GPU Operator '
+            'v26.7.3 Release</a>、<a '
+            'href="https://github.com/NVIDIA/gpu-operator/tree/6f7f39537d8e7645e18ada95ed4d70b6dd56d849">tag object</a> 与 <a '
+            'href="https://github.com/NVIDIA/gpu-operator/tree/dd9e4347feefa8e46622c78b8bd799820710bf10">v26.7.3 exact source</a> 整理 · 基于 <a '
+            'href="https://github.com/Project-HAMi/HAMi/tree/1204f6fcfcc76bd6c4a5940035ab3f78877b1877">Project-HAMi/HAMi '
+            'v2.11.1</a> 与 <a href="https://project-hami.io/docs">HAMi 官方文档</a> 整理 · 基于 <a '
             'href="https://kubernetes.io/blog/">Kubernetes 官方 Blog</a>、<a '
             'href="https://kubernetes.io/feed.xml">Kubernetes Blog RSS</a>、<a '
             'href="https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/">v1.37 Release '
             '页面</a>、<a href="https://kubernetes.io/docs/">Kubernetes 官方文档</a>、<a '
             'href="https://kep.k8s.io/5966">相关 KEP</a> 与 <a '
-            'href="https://github.com/kubernetes/kubernetes/tree/f78e722310e50bcaca9276be22276d9e91d91308">v1.37.1 '
+            'href="https://github.com/kubernetes/kubernetes/tree/f81a9c5f95912fd97b7c8aa4966301aeae84a253">v1.37.3 '
             'exact source</a> 整理 · 基于 <a '
             'href="https://kubernetes.io/docs/concepts/scheduling-eviction/">Kubernetes '
             'Scheduling, Preemption and Eviction 官方文档</a> 与 <a '
-            'href="https://github.com/kubernetes/kubernetes/tree/f78e722310e50bcaca9276be22276d9e91d91308">kubernetes/kubernetes '
-            'v1.37.1 源码</a> 整理 · 基于 <a '
+            'href="https://github.com/kubernetes/kubernetes/tree/f81a9c5f95912fd97b7c8aa4966301aeae84a253">kubernetes/kubernetes '
+            'v1.37.3 源码</a> 整理 · 基于 <a '
             'href="https://github.com/koordinator-sh/koordinator">Koordinator</a>、<a '
-            'href="https://github.com/kubernetes-sigs/kueue/releases/tag/v0.20.2">Kueue v0.20.2 Release</a>、<a '
-            'href="https://github.com/kubernetes-sigs/kueue/tree/b0fbbfe44ff20ee7f74cc0485c1a6812fe999a93">Kueue tag object</a>、<a '
-            'href="https://github.com/kubernetes-sigs/kueue/tree/296ec3db567abbe36b65a63695710e3d3f3d0bdb">Kueue exact source</a>、<a '
-            'href="https://github.com/ai-dynamo/grove/releases/tag/v0.1.0-alpha.16">Grove alpha.16 Release</a>、<a '
-            'href="https://github.com/ai-dynamo/grove/tree/e33b8353e66dd6ed86fd4913660f88f8dbd17955">Grove alpha.16 source</a>、<a '
-            'href="https://github.com/kai-scheduler/KAI-Scheduler/releases/tag/v0.18.6">KAI-Scheduler v0.18.6 Release</a>、<a '
-            'href="https://github.com/kai-scheduler/KAI-Scheduler/tree/279f61c6d55b20bd47a43f2560c1b4f646a55547">KAI-Scheduler exact source</a> 与 <a '
+            'href="https://github.com/kubernetes-sigs/kueue/releases/tag/v0.21.0">Kueue v0.21.0 Release</a>、<a '
+            'href="https://github.com/kubernetes-sigs/kueue/tree/c57878f971d7de7061118da03ca23fb468b5a4a6">Kueue tag object</a>、<a '
+            'href="https://github.com/kubernetes-sigs/kueue/tree/4a96ab96c2a68a43d735d70bf75d2d7f38f47b17">Kueue exact source</a>、<a '
+            'href="https://github.com/ai-dynamo/grove/releases/tag/v0.2.1-beta1">Grove v0.2.1-beta1 Release</a>、<a '
+            'href="https://github.com/ai-dynamo/grove/tree/c9b6835baa9d64bbbb2657dfd86ad54d83e506d1">Grove source</a>、<a '
+            'href="https://github.com/kai-scheduler/KAI-Scheduler/releases/tag/v0.19.1">KAI-Scheduler v0.19.1 Release</a>、<a '
+            'href="https://github.com/kai-scheduler/KAI-Scheduler/tree/45ceacdcfa38206ef0bacdb90381efac5deed337">KAI-Scheduler exact source</a> 与 <a '
             'href="https://github.com/kai-scheduler/KAI-Scheduler/tree/5922dc7d1a4661d3fc43d60943f92a775c892bdc">v0.20.1 '
             'tag-only 边界</a>、<a '
-            'href="https://github.com/volcano-sh/volcano/releases/tag/v1.16.0">Volcano v1.16.0 Release</a>、<a '
-            'href="https://github.com/volcano-sh/volcano/tree/b4ad252f3fd42c766d11d204e97622cddbbe4bd5">Volcano tag object</a>、<a '
-            'href="https://github.com/volcano-sh/volcano/tree/41f27d567fb5bdaf2cab01e1caaf48f7e266eefb">Volcano exact source</a> 官方资料整理 · 基于 <a '
-            'href="https://github.com/volcano-sh/website/blob/f5258704d7ef5bda28f31ba51950cdea9adbe921/versioned_docs/version-v1.15.0/KeyFeatures/cloudNativeColocation.md">Cloud '
+            'href="https://github.com/volcano-sh/volcano/releases/tag/v1.16.1">Volcano v1.16.1 Release</a>、<a '
+            'href="https://github.com/volcano-sh/volcano/tree/8295f9e7a37a3d713ef6b3c25b4a0a069dbf44dd">Volcano tag object</a>、<a '
+            'href="https://github.com/volcano-sh/volcano/tree/a2543678633b4e30fda413f8ad386fc34e10f8ae">Volcano exact source</a> 官方资料整理 · 基于 <a '
+            'href="https://github.com/volcano-sh/website/blob/ba3d305f797f13c1d880cb50f82d6fa46acf93f7/versioned_docs/version-v1.15.0/KeyFeatures/cloudNativeColocation.md">Cloud '
             'Native Colocation</a>、<a '
-            'href="https://github.com/volcano-sh/website/blob/f5258704d7ef5bda28f31ba51950cdea9adbe921/versioned_docs/version-v1.15.0/KeyFeatures/QueueResourceManagement.md">Queue '
+            'href="https://github.com/volcano-sh/website/blob/ba3d305f797f13c1d880cb50f82d6fa46acf93f7/versioned_docs/version-v1.15.0/KeyFeatures/QueueResourceManagement.md">Queue '
             'Resource Management</a> 与 <a '
             'href="https://github.com/volcano-sh/helm-charts/tree/c2050e3debe58dbcdf9bb75b667799eec9409513">Helm '
             'Charts</a> 官方资料整理 · 基于 <a '
             'href="https://github.com/kserve/kserve/tree/d1482554fc4f66dd41aee70e01f5174e24f265bd">kserve/kserve '
             'v0.21.0 源码</a>、<a '
-            'href="https://github.com/kserve/kserve/tree/bb22cc477a6bd317bb2c7e357a85efcab8c7462a">未发布 '
+            'href="https://github.com/kserve/kserve/tree/6527334b73d142bfb30e49ccae81d22b12a33e29">未发布 '
             'master 快照</a> 与 <a '
-            'href="https://github.com/kserve/website/tree/71c8b22a05d6be72560b2cc326865930063cd0e8">KServe '
+            'href="https://github.com/kserve/website/tree/45b1dc97ad8d6bd532a5842b0ed4cf8eaf85ad59">KServe '
             '官网快照</a> 整理 · 基于 <a '
-            'href="https://github.com/kubeflow/community-distribution/tree/26.03.1">kubeflow/community-distribution '
-            '26.03.1</a> 与 <a href="https://www.kubeflow.org/">Kubeflow 官方文档</a> 整理'},
+            'href="https://github.com/kubeflow/community-distribution/tree/7e4c522f87d293ac413d89e05a3935a9d76016ec">kubeflow/community-distribution '
+            '26.10.0</a> 与 <a href="https://www.kubeflow.org/">Kubeflow 官方文档</a> 整理'},
  {'src': '/data/Lustre-3FS-Deep-Dive.md',
   'dst': '/data/Lustre-3FS-Deep-Dive.html',
   'href': '/Lustre-3FS-Deep-Dive.html',
@@ -146,12 +146,12 @@ DOCS = [{'src': '/data/AI-Inference-Deep-Dive.md',
   'category': '存储',
   'hero': 'AI 存储与文件系统：Lustre 与 3FS',
   'subtitle': 'HPC 并行文件系统、AI 原生分布式文件系统、RDMA/NVMe 与 KVCache 存储层选型解析',
-  'meta': 'Lustre 官方资料 · deepseek-ai/3fs main@22fca04 · 2026-10-20',
+  'meta': 'Lustre 官方资料 · deepseek-ai/3fs main@e23f2af4 · 2026-12-02',
   'summary': '覆盖 Lustre MDS/OSS/OST/LNet、3FS Meta/Storage/CRAQ/USRBIO、AI dataloader、checkpoint、KV '
              'cache 与生产选型。',
   'footer': '基于 <a href="https://wiki.lustre.org/Introduction_to_Lustre">Lustre Wiki</a>、<a '
-            'href="https://github.com/deepseek-ai/3fs/tree/22fca04564c7cc230fd8b9523b8b92864e1dad47">deepseek-ai/3fs '
-            'main@22fca04</a> 与 <a href="https://arxiv.org/html/2408.14158v1">Fire-Flyer AI-HPC '
+            'href="https://github.com/deepseek-ai/3fs/tree/e23f2af4a0c39a4270888737a35a7327a5e59a5d">deepseek-ai/3fs '
+            'main@e23f2af4</a> 与 <a href="https://arxiv.org/html/2408.14158v1">Fire-Flyer AI-HPC '
             '论文</a> 整理'},
  {'src': '/data/Teleport-Deep-Dive.md',
   'dst': '/data/Teleport-Deep-Dive.html',
@@ -160,19 +160,19 @@ DOCS = [{'src': '/data/AI-Inference-Deep-Dive.md',
   'category': '访问治理',
   'hero': '基础设施访问治理：Self-hosted 平台对比',
   'subtitle': 'Teleport、The Bastion、Warpgate 与 Boundary/Pomerium/Guacamole 的身份、协议、审计和运维比较',
-  'meta': 'Teleport v18.10.0 · Bastion v3.24.01 · Warpgate v0.29.2 · Boundary v0.21.3 · Pomerium '
-          'v0.33.4 · Guacamole 1.6.0 tag-only · 2026-10-20',
+  'meta': 'Teleport v18.11.10 · Bastion v3.25.00 · Warpgate v0.31.1 · Boundary v0.21.3 · Pomerium '
+          'v0.34.2 · Guacamole 1.6.0 tag-only · 2026-12-02',
   'summary': '覆盖六个平台的统一能力矩阵、信任边界、短期凭据、RBAC/JIT、SSH/Kubernetes/数据库/HTTP/RDP/VNC '
              '协议审计、录制/SIEM、HA、迁移验收和许可证商业边界。',
   'footer': '基于 <a '
-            'href="https://github.com/gravitational/teleport/tree/ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d">Teleport '
-            'v18.10.0 源码</a>、<a '
-            'href="https://github.com/ovh/the-bastion/releases/tag/v3.24.01">The Bastion '
-            'v3.24.01</a>、<a '
-            'href="https://github.com/warp-tech/warpgate/releases/tag/v0.29.2">Warpgate '
-            'v0.29.2</a>、<a href="https://developer.hashicorp.com/boundary/docs/concepts">Boundary '
-            '官方文档</a>、<a href="https://github.com/pomerium/pomerium/releases/tag/v0.33.4">Pomerium '
-            'v0.33.4</a>、<a href="https://www.pomerium.com/docs">Pomerium 官方文档</a> 与 <a '
+            'href="https://github.com/gravitational/teleport/tree/a2409e75364ef312099347782bd71e86dcaf8d10">Teleport '
+            'v18.11.10 源码</a>、<a '
+            'href="https://github.com/ovh/the-bastion/releases/tag/v3.25.00">The Bastion '
+            'v3.25.00</a>、<a '
+            'href="https://github.com/warp-tech/warpgate/releases/tag/v0.31.1">Warpgate '
+            'v0.31.1</a>、<a href="https://developer.hashicorp.com/boundary/docs/concepts">Boundary '
+            '官方文档</a>、<a href="https://github.com/pomerium/pomerium/releases/tag/v0.34.2">Pomerium '
+            'v0.34.2</a>、<a href="https://www.pomerium.com/docs">Pomerium 官方文档</a> 与 <a '
             'href="https://guacamole.apache.org/doc/gug/">Guacamole 官方手册</a> 整理'},
  {'src': '/data/Multica-Deep-Dive.md',
   'dst': '/data/Multica-Deep-Dive.html',
@@ -181,12 +181,12 @@ DOCS = [{'src': '/data/AI-Inference-Deep-Dive.md',
   'category': 'Agent 协作',
   'hero': 'Agent 协作与编排：Multica',
   'subtitle': 'AI-native 团队任务管理、coding agent 协作编排、本地执行与自托管架构解析',
-  'meta': 'Multica v0.6.2 · source@7ab92d7 · main@7ab92d7 · 2026-10-20',
-  'summary': '覆盖 Issue 四类 lifecycle 与 Triage、Task/runs、Agent/Runtime、25 种 protocol family、Codex '
-             'usage/thread、Channel、Desktop、Squad、Autopilot、MCP 与无 Sandbox 边界。',
+  'meta': 'Multica v0.13.0 · source@35b54a3 · main@d24fa0d（未发布） · 2026-12-02',
+  'summary': '覆盖 Issue lifecycle/Triage 与 relations/blockers、Task/runs、Agent/Runtime、protocol family、Codex '
+             'usage/thread、Channel、Desktop、Squad、Autopilot、Apps 限额、MCP 与无 Sandbox 边界。',
   'footer': '基于 <a '
-            'href="https://github.com/multica-ai/multica/tree/7ab92d7622ecd81d179a8d83ae2dea74835a5069">multica-ai/multica '
-            'v0.6.2 源码</a> 与 <a href="https://multica.ai/docs">Multica 官方文档</a> 整理'},
+            'href="https://github.com/multica-ai/multica/tree/35b54a3742bb51bdf5ffa688655367ec98044862">multica-ai/multica '
+            'v0.13.0 源码</a> 与 <a href="https://multica.ai/docs">Multica 官方文档</a> 整理'},
  {'src': '/data/E2B-Deep-Dive.md',
   'dst': '/data/E2B-Deep-Dive.html',
   'href': '/E2B-Deep-Dive.html',
@@ -194,18 +194,18 @@ DOCS = [{'src': '/data/AI-Inference-Deep-Dive.md',
   'category': 'Sandbox',
   'hero': 'Sandbox 与执行环境：E2B',
   'subtitle': 'AI Sandbox、Firecracker microVM、Orchestrator、envd 与自托管架构解析',
-  'meta': 'E2B Runtime 2026.30 · source@f32ee8a · SDK e2b@2.57.0@85dd0e5a · Agent Sandbox v1.0.7@807cc371 · '
-          '2026-10-20',
+  'meta': 'E2B Runtime 2026.30 · source@f32ee8a · SDK e2b@2.67.1@409068c8 · Agent Sandbox v1.0.12@4863a629 · '
+          '2026-12-02',
   'summary': '覆盖 Firecracker、Sandbox fork、filesystem-only resume、workload '
-             'identity、Secrets、日志与集群管理、团队配额和计量，以及 Agent Sandbox v1.0.7 的 bearer-token、流式命令、WarmPool 与迁移边界。',
+             'identity、Secrets、日志与集群管理、团队配额和计量，以及 Agent Sandbox v1.0.12 的 suspend/resume、extract、scoped token、bearer-token、流式命令、WarmPool 与迁移边界。',
   'footer': '基于 <a '
             'href="https://github.com/e2b-dev/runtime/tree/f32ee8a2a50052f32e3632ceb451111a98dd5104">e2b-dev/runtime '
             '2026.30</a>、<a '
-            'href="https://github.com/e2b-dev/e2b/tree/85dd0e5ac545747925d25f5fc24fef3f1ff9e8f2">E2B '
-            'SDK e2b@2.57.0 / @e2b/python-sdk@2.57.0</a> 与 <a '
-            'href="https://github.com/kubernetes-sigs/agent-sandbox/releases/tag/v1.0.7">Agent Sandbox v1.0.7 Release</a>、<a '
-            'href="https://github.com/kubernetes-sigs/agent-sandbox/tree/b3832ed88cb8acc57cc5e81072f551d52f14b32f">tag object</a> 与 <a '
-            'href="https://github.com/kubernetes-sigs/agent-sandbox/tree/807cc37107bd7c012115afac9fa9c3b77b8365c2">exact source</a> 官方资料整理'},
+            'href="https://github.com/e2b-dev/e2b/tree/409068c865cdbc38c968088f6a274d1421b712c2">E2B '
+            'SDK e2b@2.67.1 / @e2b/python-sdk@2.67.1</a> 与 <a '
+            'href="https://github.com/kubernetes-sigs/agent-sandbox/releases/tag/v1.0.12">Agent Sandbox v1.0.12 Release</a>、<a '
+            'href="https://github.com/kubernetes-sigs/agent-sandbox/tree/a678eb325c8f147e023e3857bdfc2b4b018898b0">tag object</a> 与 <a '
+            'href="https://github.com/kubernetes-sigs/agent-sandbox/tree/4863a629bd6ea0c53a70c1712c46058f4b46f81b">exact source</a> 官方资料整理'},
  {'src': '/data/model_release_timeline.md',
   'dst': '/data/model_release_timeline.html',
   'href': '/model_release_timeline.html',
