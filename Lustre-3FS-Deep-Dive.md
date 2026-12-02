@@ -4,7 +4,7 @@
 >
 > 基于 Lustre Wiki、DeepSeek 3FS 官方仓库、3FS Design Notes、USRBIO API Reference 与 Fire-Flyer AI-HPC 论文整理
 >
-> 版本基线：deepseek-ai/3fs `main@22fca04564c7cc230fd8b9523b8b92864e1dad47`（项目尚无 GitHub Release）；Lustre 以官方 Wiki/手册为准；审校日期：2026-10-20。本轮复核基线未变化。
+> 版本基线：deepseek-ai/3fs `main@e23f2af4a0c39a4270888737a35a7327a5e59a5d`（项目尚无 GitHub Release）；Lustre 以官方 Wiki/手册为准；审校日期：2026-12-02。本轮仅复核 main 快照，不把未发布主线写成稳定版；上一快照为 `22fca04564c7cc230fd8b9523b8b92864e1dad47`。
 
 ---
 
@@ -678,6 +678,8 @@ Lustre 的优势是资料、工具和运维经验成熟；代价是组件多、�
 
 3FS 的优势是架构更贴近 AI 全闪/RDMA 场景；代价是生态更年轻，部署和调优更依赖官方实现细节和硬件环境。
 
+本轮 `main` 快照（`22fca045... → e23f2af4...`）的 10 个提交集中在 chunk engine 的 copy-on-write/compaction 正确性与恢复路径：缩小 truncate 时的 CoW、compaction move 期间保留 chunk journal、timestamp index、etag 和 pending removal intent，copy-on-write merge 前校验旧 chunk checksum，RocksDB 迭代错误传播，拒绝非 0 offset 的 syncing write，以及按 payload 长度计算 syncing overwrite 并补零对齐尾部；另有 `DT_UNKNOWN` dirent 处理和稳定的 int64 serde variant tag。它们属于未发布主线修复，不改变本文对已部署版本的兼容判断，但说明升级前应重点验证 compaction、truncate、恢复重放和跨编译器元数据编码。
+
 ---
 
 ## 第十三章：选型建议
@@ -771,7 +773,11 @@ Lustre 和 3FS 都是高性能共享文件系统，但它们的工程重心不�
 |------|------|------|
 | Lustre Wiki: Introduction to Lustre | <https://wiki.lustre.org/Introduction_to_Lustre> | Lustre 定位、MDS/MDT、OSS/OST、MGS/MGT、Client、LNet、HA building blocks |
 | DeepSeek 3FS GitHub README | <https://github.com/deepseek-ai/3fs> | 3FS 定位、目标 workload、性能数据、构建依赖 |
-| 3FS Design Notes | <https://github.com/deepseek-ai/3fs/blob/22fca04564c7cc230fd8b9523b8b92864e1dad47/docs/design_notes.md> | 3FS 组件、metadata store、CRAQ、chain table、FUSE 限制、native client |
-| 3FS USRBIO API Reference | <https://github.com/deepseek-ai/3fs/blob/22fca04564c7cc230fd8b9523b8b92864e1dad47/src/lib/api/UsrbIo.md> | Iov、Ior、fd registration、异步 I/O API |
-| 3FS Setup Guide | <https://github.com/deepseek-ai/3fs/blob/22fca04564c7cc230fd8b9523b8b92864e1dad47/deploy/README.md> | 部署组件、mgmtd/meta/storage/client、FoundationDB、ClickHouse、RDMA 前提 |
+| 3FS Design Notes | <https://github.com/deepseek-ai/3fs/blob/e23f2af4a0c39a4270888737a35a7327a5e59a5d/docs/design_notes.md> | 3FS 组件、metadata store、CRAQ、chain table、FUSE 限制、native client |
+| 3FS USRBIO API Reference | <https://github.com/deepseek-ai/3fs/blob/e23f2af4a0c39a4270888737a35a7327a5e59a5d/src/lib/api/UsrbIo.md> | Iov、Ior、fd registration、异步 I/O API |
+| 3FS Setup Guide | <https://github.com/deepseek-ai/3fs/blob/e23f2af4a0c39a4270888737a35a7327a5e59a5d/deploy/README.md> | 部署组件、mgmtd/meta/storage/client、FoundationDB、ClickHouse、RDMA 前提 |
+| 3FS main 快照 compare | <https://github.com/deepseek-ai/3fs/compare/22fca04564c7cc230fd8b9523b8b92864e1dad47...e23f2af4a0c39a4270888737a35a7327a5e59a5d> | 上一快照到当前 main 的 10 个 chunk engine/恢复修复 |
+| 3FS Design Notes（上一快照） | <https://github.com/deepseek-ai/3fs/blob/22fca04564c7cc230fd8b9523b8b92864e1dad47/docs/design_notes.md> | 迁移前证据 |
+| 3FS USRBIO API Reference（上一快照） | <https://github.com/deepseek-ai/3fs/blob/22fca04564c7cc230fd8b9523b8b92864e1dad47/src/lib/api/UsrbIo.md> | 迁移前证据 |
+| 3FS Setup Guide（上一快照） | <https://github.com/deepseek-ai/3fs/blob/22fca04564c7cc230fd8b9523b8b92864e1dad47/deploy/README.md> | 迁移前证据 |
 | Fire-Flyer AI-HPC Paper | <https://arxiv.org/html/2408.14158v1> | Fire-Flyer 中 3FS 的硬件规模、网络设计、request-to-send、3FS-KV、checkpoint 经验 |
