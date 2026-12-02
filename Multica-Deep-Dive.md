@@ -4,11 +4,11 @@
 >
 > 基于 Multica 官方仓库和官方文档整理：<https://github.com/multica-ai/multica>
 >
-> 稳定版本基线：annotated tag `v0.6.2` 的 tag object 为 `0854695681139a5b0dce03aaf3583752a65409ed`，解引用后的 source commit 为 `7ab92d7622ecd81d179a8d83ae2dea74835a5069`；当前 `main` 也指向该 commit；审校日期：2026-10-20。本轮复核仍以 `v0.6.2` 为最新正式 release，未发现新的 release 取代该基线。正文的产品契约、默认参数和部署行为以 `v0.6.2` 的 peeled source commit 为准；`main` 与 release 当前重合不等于未来主线兼容承诺。项目使用自定义 Multica License，许可证边界见第十一章。
+> 稳定版本基线：lightweight tag `v0.13.0` 直接指向 source commit `35b54a3742bb51bdf5ffa688655367ec98044862`；当前 `main` 为 `d24fa0daa9b849655e02b049311dabf149512695`，与 release 不再重合；审校日期：2026-12-02。本轮复核以 `v0.13.0` 为最新正式 release；正文的稳定实现证据以该 tag 的 source commit 为准，`main` 只作为未发布主线观察。项目使用自定义 Multica License，许可证边界见第十一章。
 
-![Multica v0.6.2 Workspace 概览：成员与 AI Agent 在同一工作区围绕 Issue、Project 与执行记录协作](https://raw.githubusercontent.com/multica-ai/multica/7ab92d7622ecd81d179a8d83ae2dea74835a5069/apps/docs/public/images/docs/workspace-overview.webp)
+![Multica v0.13.0 Workspace 概览：成员与 AI Agent 在同一工作区围绕 Issue、Project 与执行记录协作](https://raw.githubusercontent.com/multica-ai/multica/35b54a3742bb51bdf5ffa688655367ec98044862/apps/docs/public/images/docs/workspace-overview.webp)
 
-> 图片来源：Multica 官方仓库 [`workspace-overview.webp`](https://github.com/multica-ai/multica/blob/7ab92d7622ecd81d179a8d83ae2dea74835a5069/apps/docs/public/images/docs/workspace-overview.webp)，固定到 `v0.6.2` exact source commit；本仓库不复制该二进制文件。
+> 图片来源：Multica 官方仓库 [`workspace-overview.webp`](https://github.com/multica-ai/multica/blob/35b54a3742bb51bdf5ffa688655367ec98044862/apps/docs/public/images/docs/workspace-overview.webp)，固定到 `v0.13.0` exact source commit；本仓库不复制该二进制文件。
 
 ---
 
@@ -61,10 +61,10 @@ Multica 的核心产品价值不是“给模型一台隔离机器”，而是把
 
 本文使用以下优先级：
 
-1. `v0.6.2` peeled commit 中的数据库 migration、Go 服务端、daemon 和 provider adapter 源码；
+1. `v0.13.0` source commit 中的数据库 migration、Go 服务端、daemon 和 provider adapter 源码；
 2. 同一 commit 中的中文官方文档、`README.zh.md` 和自托管指南；
-3. annotated tag 与 GitHub Release 元数据；
-4. 本文只以 `v0.6.2` release 为稳定证据；当前 `main@7ab92d7622ecd81d179a8d83ae2dea74835a5069` 与 release peeled commit 重合，仍不作为独立的未来兼容承诺。
+3. GitHub Release 元数据与 tag 类型；
+4. 本文只以 `v0.13.0` release 为稳定证据；当前 `main@d24fa0daa9b849655e02b049311dabf149512695` 已领先 release，只作为未发布主线观察，不作为兼容承诺。
 
 本文所有 GitHub 稳定行为链接都固定到 tag 或 40 位 exact commit，不使用浮动 `main`/`master` URL。官网路由适合日常阅读，但未来可能随发布更新；需要审计时应回到附录 E 的固定源码链接。
 
@@ -83,7 +83,7 @@ Multica 的核心产品价值不是“给模型一台隔离机器”，而是把
 | Workspace teardown | 删除过程改为单事务、有界 keyset page、owner/task fence 和 10 秒 lock wait 上限 | 避免无限等待或提交半清理租户；失败会回滚并要求重试，不代表跨存储自动删除 Runtime 本地数据 |
 | provider/权限修复 | 修复跨 Workspace project 更新、PR close intent 歧义、Reasonix per-task deny、Cursor MCP shape 与 resumed auth recovery | 这些修复收紧租户、工具与恢复边界，不放宽 Agent Access 或主机权限 |
 
-`v0.6.2` 是本轮审校采用的最新正式 release；未发布主线和 tag-only 证据不反推为稳定能力。此前误把 E2B SDK 的 `b8029973...` 写成 Multica 主线提交，本轮已按 Multica 仓库真实分支头纠正。
+`v0.13.0` 是本轮审校采用的最新正式 release；未发布主线和 tag-only 证据不反推为稳定能力。此前误把 E2B SDK 的 `b8029973...` 写成 Multica 主线提交，已在上一轮按 Multica 仓库真实分支头纠正；本轮 `main@d24fa0d` 领先于 release，不能再用 main 代表稳定契约。
 
 ### 1.6 v0.4.25/v0.4.32 执行与治理增量
 
@@ -251,6 +251,22 @@ v0.5.x 是新的 minor 线。四个 release 以连续补丁节奏发布，产品
 | 模板与 CLI | 增加 Kimi Code CLI template 等 provider 配置更新 | provider 可用性仍以 CLI 版本、登录态和 capability probe 为准，不把模板存在写成服务端保证 |
 
 Release notes 未把上述修复描述为数据库 migration 或 API schema breaking change；生产升级仍应先在 staging 执行 Channel 通知、Windows 临时目录、服务错误、Codex resume、Pi MCP、CodeBuddy 启动和 daemon 重启回归。`v0.6.2` 的新 provider/诊断能力不扩大 Multica 的 Sandbox 边界，执行过程仍继承 daemon OS 用户可访问的文件、凭据和网络。
+
+### 1.13 v0.7—v0.13 稳定增量与升级边界
+
+`v0.13.0@35b54a3742bb51bdf5ffa688655367ec98044862` 是 lightweight tag。相对 `v0.6.2`，中间经过 v0.7—v0.12 多个 feature release；下面只列会改变产品契约、权限或部署形态的变化，旧章节仍作为 v0.6.2 历史实现证据：
+
+| 版本线 | 稳定变化 | 升级与验证边界 |
+| --- | --- | --- |
+| v0.7 | Qoder Cloud Agent 作为 managed runtime；workflow owner-based 编辑/删除权限；`issue list --property` 比较运算符；Kiro running turn steer；structured claim decision 记录 | 新增 runtime 与权限模型需要重放 owner/成员/guest 组合；Cloud runtime 不等于本地 daemon 隔离 |
+| v0.8 | ZCode protocol family；Issue status 跟随 workflow（含 Default）；企业微信二维码建 bot 与运行步骤展示；private projects；Squad handoff picker；Connected Apps 重构（team accounts/per-agent apps）；Environments 页面与 `.multica/environments.toml` | protocol family、private project ACL、Squad handoff 和 Environments 都会改变可见性与执行入口；必须按 workspace/project/agent 三层回归 |
+| v0.9 | Inbox 确认删除；Agent Idle 过滤；Environment stop/restart/start/logs；主题商店与社区主题（beta） | 删除与日志读取是高风险操作，需验证 owner/admin 权限、审计和跨副本一致性；主题不改变数据边界 |
+| v0.10 | View create/update/duplicate/delete；Inbox 按“轮到谁”分组并支持 snooze；内容字号；GitHub installation control；wakeup 空 claim 重查；usage pricing 更新 | View/Inbox 状态与 URL、通知和权限绑定；GitHub 安装校验失败会阻断绑定 |
+| v0.11 | 原生微信 IM channel；GitLab MR system hook；Autopilot webhook payload conditions；Inbox 每 workspace 保留最新 2000 条；doc/folder 删除限制为 creator/admin；CLI inbox 管理 | 新 channel 与 webhook 条件会改变事件入口；2000 条上限是保留策略，不是审计归档 |
+| v0.12 | Guest role 限定到 shared projects；Free workspace 成员上限（排除 guest）；live connection 重新鉴权；混合 Issue 更新原子化 | guest 与计费/席位模型变化会影响邀请、可见性和 API；升级前核对 workspace plan |
+| v0.13 | Issue blockers/relations（blocked by / blocking / duplicates）与依赖完成后自动 wakeup；Squad direct member handoff；Apps 每月 tool-call 限额（按 plan/seats）；Runtime visibility 编辑；chat steer via ACP；Apps 页面重构；doc 讨论 @agent | Issue 关系与 wakeup 是数据模型/调度契约变化，需要迁移与回滚验证；Apps 限额和 runtime visibility 改变配额与权限面 |
+
+升级到 `v0.13.0` 的最低验证集：Issue relations/blockers 与自动 wakeup、Squad direct handoff、Apps 限额与 team account、Runtime visibility、guest/private project ACL、Inbox 保留与删除、Environment 生命周期、daemon/CLI 版本一致性和许可证文本。`v0.13.0` 仍是自定义 Multica License；`main@d24fa0d` 的后续实现不计入本次稳定承诺。
 
 ---
 
@@ -994,7 +1010,7 @@ flowchart TB
 固定生产版本时不要使用 Compose 默认的 mutable `latest`。应在 `.env` 中显式设置：
 
 ```dotenv
-MULTICA_IMAGE_TAG=v0.6.2
+MULTICA_IMAGE_TAG=v0.13.0
 ```
 
 Backend entrypoint 先运行 `./migrate up`，成功后再启动 server。Compose 默认只把 frontend/backend 绑定到 `127.0.0.1`；对外访问应由 TLS reverse proxy 转发，不能为了省事直接把原始端口改成 `0.0.0.0`。
@@ -1013,9 +1029,9 @@ Backend entrypoint 先运行 `./migrate up`，成功后再启动 server。Compos
 ```yaml
 images:
   backend:
-    tag: v0.6.2
+    tag: v0.13.0
   frontend:
-    tag: v0.6.2
+    tag: v0.13.0
 ```
 
 Secret 由 `existingSecret` 引用，真实值不应进入 values 文件和 Git。默认 uploads PVC 是 `ReadWriteOnce`；需要多个 backend replica 时，应使用 S3-compatible storage、支持 `ReadWriteMany` 的存储，或明确设计附件共享。
@@ -1042,10 +1058,10 @@ Secret 由 `existingSecret` 引用，真实值不应进入 values 文件和 Git�
 
 Compose、Chart 和源码示例中的 `latest` 适合快速体验，不适合作为生产变更控制。生产基线应同时固定：
 
-- backend image `v0.6.2`；
-- frontend image `v0.6.2`；
+- backend image `v0.13.0`；
+- frontend image `v0.13.0`；
 - matching Helm Chart version 或固定 Chart digest；
-- daemon/CLI `v0.6.2`；
+- daemon/CLI `v0.13.0`；
 - provider CLI 版本与登录方式；
 - PostgreSQL 17/pgvector、附件存储和 reverse proxy 配置。
 
@@ -1179,9 +1195,9 @@ Multica 不是简单的 Apache-2.0 项目。准确表述是：
 
 ### 11.3 固定官方文本
 
-- [`LICENSE`](https://github.com/multica-ai/multica/blob/7ab92d7622ecd81d179a8d83ae2dea74835a5069/LICENSE)
-- [`NOTICE`](https://github.com/multica-ai/multica/blob/7ab92d7622ecd81d179a8d83ae2dea74835a5069/NOTICE)
-- [`README.zh.md`](https://github.com/multica-ai/multica/blob/7ab92d7622ecd81d179a8d83ae2dea74835a5069/README.zh.md)
+- [`LICENSE`](https://github.com/multica-ai/multica/blob/35b54a3742bb51bdf5ffa688655367ec98044862/LICENSE)
+- [`NOTICE`](https://github.com/multica-ai/multica/blob/35b54a3742bb51bdf5ffa688655367ec98044862/NOTICE)
+- [`README.zh.md`](https://github.com/multica-ai/multica/blob/35b54a3742bb51bdf5ffa688655367ec98044862/README.zh.md)
 
 本文只说明固定版本文本中的工程边界，不提供法律意见。对外托管、产品嵌入、品牌修改、再分发或商业使用前，应让有资质的法律顾问审查你的具体使用方式和当时有效许可证。
 
@@ -1234,12 +1250,12 @@ Multica 的技术核心是一个清晰的两端协议：服务端把团队工作
 
 | 对象 | 固定值 | 本文用途 | 兼容承诺 |
 | --- | --- | --- | --- |
-| Stable tag | `v0.6.2` | 官方最新稳定基线 | 是 |
-| Annotated tag object | `0854695681139a5b0dce03aaf3583752a65409ed` | 证明 tag 类型；不是源码 commit | 否 |
-| Peeled source commit | `7ab92d7622ecd81d179a8d83ae2dea74835a5069` | 正文所有稳定实现与文档证据 | 是 |
-| Current main | `7ab92d7622ecd81d179a8d83ae2dea74835a5069` | 审校时与 release peeled commit 重合；不作为未来兼容承诺 | 否 |
-| 审校日期 | `2026-10-20` | 本文证据截止日 | 不代表未来版本 |
-| Release | [`v0.6.2`](https://github.com/multica-ai/multica/releases/tag/v0.6.2) | Release notes 与分发入口 | 以 peeled commit 为源码准绳 |
+| Stable tag | `v0.13.0` | 官方最新稳定基线 | 是 |
+| Tag 类型 | lightweight | tag 直接指向 source commit，无独立 tag object | 否 |
+| Source commit | `35b54a3742bb51bdf5ffa688655367ec98044862` | 正文所有稳定实现与文档证据 | 是 |
+| Current main | `d24fa0daa9b849655e02b049311dabf149512695` | 审校时领先于 release；不作为未来兼容承诺 | 否 |
+| 审校日期 | `2026-12-02` | 本文证据截止日 | 不代表未来版本 |
+| Release | [`v0.13.0`](https://github.com/multica-ai/multica/releases/tag/v0.13.0) | Release notes 与分发入口 | 以 source commit 为源码准绳 |
 
 版本升级时应重新解引用 tag，并分别记录 tag object、source commit、Chart、backend/frontend image digest 和 daemon/CLI 版本。
 
@@ -1247,7 +1263,7 @@ Multica 的技术核心是一个清晰的两端协议：服务端把团队工作
 
 ## 附录 B：25 种 protocol family 与 Oh-My-Pi Runtime
 
-以下是 `v0.6.2` 继承的 25 种 protocol family，以及复用 Pi family 的 Oh-My-Pi Runtime identity。命令名、会话恢复和 MCP 能力来自固定 README、provider 文档与 adapter 源码；“Multica 管理 MCP”是指 Agent 配置中的 MCP server 会在执行前传给该工具，不代表该工具自身不能通过其他方式配置 MCP。实际支持模型、版本、Skill 和 usage 解析能力仍应以目标 CLI 的当前兼容性检查为准。
+以下是 `v0.13.0` 继承并扩展的 protocol family：v0.6.2 时为 25 种，v0.8 新增 ZCode（`provider=zcode`），v0.7 还加入 Qoder Cloud Agent 的 managed runtime；其余命令名、会话恢复和 MCP 能力来自固定 README、provider 文档与 adapter 源码。“Multica 管理 MCP”是指 Agent 配置中的 MCP server 会在执行前传给该工具，不代表该工具自身不能通过其他方式配置 MCP。实际支持模型、版本、Skill 和 usage 解析能力仍应以目标 CLI 的当前兼容性检查为准。
 
 | # | 产品/CLI | provider key | 默认命令 | 会话恢复 | Multica 管理 MCP |
 | ---: | --- | --- | --- | :---: | :---: |
@@ -1284,7 +1300,7 @@ Multica 的技术核心是一个清晰的两端协议：服务端把团队工作
 
 ## 附录 C：默认超时与并发参数
 
-| 参数/行为 | v0.6.2 默认值（继承项） | 作用与边界 |
+| 参数/行为 | v0.6.2 默认值（历史继承项，v0.13.0 需按 release 源码复核） | 作用与边界 |
 | --- | ---: | --- |
 | daemon heartbeat | 15 秒 | Runtime 存活信号 |
 | runtime stale threshold | 150 秒 | 加 30 秒 sweeper 周期，最迟约 3 分钟判离线 |
@@ -1311,8 +1327,8 @@ Multica 的技术核心是一个清晰的两端协议：服务端把团队工作
 
 ### D.1 版本与供应链
 
-- [ ] Backend、frontend、daemon/CLI 全部固定 `v0.6.2` 或 image digest，不使用 `latest`。
-- [ ] 记录 `v0.6.2` tag 解引用后的 peeled source commit `7ab92d7622ecd81d179a8d83ae2dea74835a5069`，不要把 tag object 当源码 commit。
+- [ ] Backend、frontend、daemon/CLI 全部固定 `v0.13.0` 或 image digest，不使用 `latest`。
+- [ ] 记录 `v0.13.0` lightweight tag 指向的 source commit `35b54a3742bb51bdf5ffa688655367ec98044862`，不要把 main 当 release。
 - [ ] 固定 Helm Chart version/digest、PostgreSQL/pgvector 和 provider CLI 版本。
 - [ ] 检查镜像来源、SBOM/CVE、TLS reverse proxy 和依赖 registry。
 
@@ -1355,10 +1371,15 @@ Multica 的技术核心是一个清晰的两端协议：服务端把团队工作
 
 ## 附录 E：官方文档与源码证据
 
-以下原有链接固定到 `v0.4.32` peeled commit `d60775aa9394b911b18701a326f655465604e7d1`，用于复核 1.5–1.7 节及既有章节的历史基础；v0.4.33–v0.6.2 的新增或已变化行为另固定到当前 peeled commit `7ab92d7622ecd81d179a8d83ae2dea74835a5069`：
+以下原有链接固定到 `v0.4.32` commit `d60775aa9394b911b18701a326f655465604e7d1`，用于复核 1.5–1.7 节及既有章节的历史基础；v0.4.33–v0.13.0 的新增或已变化行为固定到当前 source commit `35b54a3742bb51bdf5ffa688655367ec98044862`：
+
+- [v0.13.0 exact source](https://github.com/multica-ai/multica/tree/35b54a3742bb51bdf5ffa688655367ec98044862)
+- [v0.13.0 Release](https://github.com/multica-ai/multica/releases/tag/v0.13.0)
+- [v0.6.2 exact source（历史基线）](https://github.com/multica-ai/multica/tree/7ab92d7622ecd81d179a8d83ae2dea74835a5069)
 
 - [v0.6.2 exact source](https://github.com/multica-ai/multica/tree/7ab92d7622ecd81d179a8d83ae2dea74835a5069)
-- [25 个 protocol family 与统一 Backend 接口](https://github.com/multica-ai/multica/blob/7ab92d7622ecd81d179a8d83ae2dea74835a5069/server/pkg/agent/agent.go)
+- [v0.13.0 protocol family 与统一 Backend 接口](https://github.com/multica-ai/multica/blob/35b54a3742bb51bdf5ffa688655367ec98044862/server/pkg/agent/agent.go)
+- [25 个 protocol family 与统一 Backend 接口（v0.6.2 历史）](https://github.com/multica-ai/multica/blob/7ab92d7622ecd81d179a8d83ae2dea74835a5069/server/pkg/agent/agent.go)
 - [CodeArts 与其他 Runtime 安装前置](https://github.com/multica-ai/multica/blob/7ab92d7622ecd81d179a8d83ae2dea74835a5069/apps/docs/content/docs/install-agent-runtime.zh.mdx)
 - [v0.6.2 Task 排队、Runtime 恢复与并发语义](https://github.com/multica-ai/multica/blob/7ab92d7622ecd81d179a8d83ae2dea74835a5069/apps/docs/content/docs/tasks.zh.mdx)
 - [v0.6.2 daemon 默认超时与进程管理](https://github.com/multica-ai/multica/blob/7ab92d7622ecd81d179a8d83ae2dea74835a5069/server/internal/daemon/config.go)
@@ -1377,7 +1398,7 @@ Multica 的技术核心是一个清晰的两端协议：服务端把团队工作
 - [多副本 WeCom reply relay](https://github.com/multica-ai/multica/blob/7ab92d7622ecd81d179a8d83ae2dea74835a5069/server/internal/integrations/wecom/relay_outbound.go)
 - [命名开发环境生命周期脚本](https://github.com/multica-ai/multica/blob/7ab92d7622ecd81d179a8d83ae2dea74835a5069/scripts/dev-env.sh)
 
-Release 链：[v0.4.41](https://github.com/multica-ai/multica/releases/tag/v0.4.41)、[v0.4.42](https://github.com/multica-ai/multica/releases/tag/v0.4.42)、[v0.4.43](https://github.com/multica-ai/multica/releases/tag/v0.4.43)、[v0.4.44](https://github.com/multica-ai/multica/releases/tag/v0.4.44)、[v0.5.0](https://github.com/multica-ai/multica/releases/tag/v0.5.0)、[v0.5.1](https://github.com/multica-ai/multica/releases/tag/v0.5.1)、[v0.5.2](https://github.com/multica-ai/multica/releases/tag/v0.5.2)、[v0.5.3](https://github.com/multica-ai/multica/releases/tag/v0.5.3)、[v0.6.2](https://github.com/multica-ai/multica/releases/tag/v0.6.2)。当前 `main@7ab92d7622ecd81d179a8d83ae2dea74835a5069` 与 `v0.6.2` peeled commit 重合，不用于承诺未来 release 的能力。
+Release 链：[v0.4.41](https://github.com/multica-ai/multica/releases/tag/v0.4.41)、[v0.4.42](https://github.com/multica-ai/multica/releases/tag/v0.4.42)、[v0.4.43](https://github.com/multica-ai/multica/releases/tag/v0.4.43)、[v0.4.44](https://github.com/multica-ai/multica/releases/tag/v0.4.44)、[v0.5.0](https://github.com/multica-ai/multica/releases/tag/v0.5.0)、[v0.5.1](https://github.com/multica-ai/multica/releases/tag/v0.5.1)、[v0.5.2](https://github.com/multica-ai/multica/releases/tag/v0.5.2)、[v0.5.3](https://github.com/multica-ai/multica/releases/tag/v0.5.3)、[v0.6.2](https://github.com/multica-ai/multica/releases/tag/v0.6.2)、[v0.13.0](https://github.com/multica-ai/multica/releases/tag/v0.13.0)。当前 `main@d24fa0daa9b849655e02b049311dabf149512695` 已领先 `v0.13.0`，不用于承诺未来 release 的能力。
 
 ### E.1 产品定位与对象模型
 
@@ -1457,11 +1478,11 @@ Release 链：[v0.4.41](https://github.com/multica-ai/multica/releases/tag/v0.4.
 - [Multica License](https://github.com/multica-ai/multica/blob/d60775aa9394b911b18701a326f655465604e7d1/LICENSE)
 - [NOTICE](https://github.com/multica-ai/multica/blob/d60775aa9394b911b18701a326f655465604e7d1/NOTICE)
 
-本文固定的是 2026-10-20 复核的 `v0.6.2`。未来 release 可能改变 provider 数量、默认 sandbox policy、状态、重试、部署清单或许可证；升级时必须重新审计 release tag、peeled source commit、migration、daemon 与许可证文本。
+本文固定的是 2026-12-02 复核的 `v0.13.0`。未来 release 可能改变 provider 数量、默认 sandbox policy、状态、重试、部署清单或许可证；升级时必须重新审计 release tag、source commit、migration、daemon 与许可证文本。
 
 ### E.7 合并前历史证据（迁移审计）
 
-以下链接和配置片段来自合并前 `v0.5.3`/`main@12f8f3f` 文档。当前正文已升级到 `v0.6.2@7ab92d7`；历史证据只用于复核迁移前内容，不改变当前 release 的稳定边界。
+以下链接和配置片段来自合并前 `v0.5.3`/`main@12f8f3f` 文档。当前正文已升级到 `v0.13.0@35b54a3`；历史证据只用于复核迁移前内容，不改变当前 release 的稳定边界。
 
 - v0.5.3 LICENSE：<https://github.com/multica-ai/multica/blob/ff8b285497809e084915016c40c2bc5e5991ffbc/LICENSE>
 - v0.5.3 NOTICE：<https://github.com/multica-ai/multica/blob/ff8b285497809e084915016c40c2bc5e5991ffbc/NOTICE>

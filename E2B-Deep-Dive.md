@@ -4,7 +4,7 @@
 >
 > 基于 E2B 官方 Runtime 仓库整理：<https://github.com/e2b-dev/runtime>
 >
-> 稳定版本基线：Runtime `2026.30@f32ee8a2a50052f32e3632ceb451111a98dd5104` 未变；SDK 正式发布 `e2b@2.57.0`（tag object `fd18ffa2e438e13a9555045f037844f5cabd91b3`，peeled source `85dd0e5ac545747925d25f5fc24fef3f1ff9e8f2`；Python 对应 `@e2b/python-sdk@2.57.0`）；Agent Sandbox 稳定对照为 annotated tag `v1.0.7`（tag object `b3832ed88cb8acc57cc5e81072f551d52f14b32f`，peeled source `807cc37107bd7c012115afac9fa9c3b77b8365c2`）；审校日期：2026-10-20。Runtime `2026.30` 是 lightweight tag，所列 commit 是 tag 直接指向的源码；正文对 Agent Sandbox 使用 peeled source commit，SDK 同时记录 release tag object 与 source commit。Runtime `main@0bb1c43fa22e5187b80890b24be14711ff7db6bc` 的 `embed` 分发、API 和配置变化仍属于未发布主线观察，不扩大稳定兼容承诺。
+> 稳定版本基线：Runtime `2026.30@f32ee8a2a50052f32e3632ceb451111a98dd5104` 未变；SDK 正式发布 `e2b@2.67.1`（TypeScript tag object `58276b152e0641c5135832c5f1621f180d739649`，Python tag object `60678c450571183186d37b7fe10f49477e839b24`，peeled source `409068c865cdbc38c968088f6a274d1421b712c2`；Python 对应 `@e2b/python-sdk@2.67.1`）；Agent Sandbox 稳定对照为 annotated tag `v1.0.12`（tag object `a678eb325c8f147e023e3857bdfc2b4b018898b0`，peeled source `4863a629bd6ea0c53a70c1712c46058f4b46f81b`）；审校日期：2026-12-02。Runtime `2026.30` 是 lightweight tag，所列 commit 是 tag 直接指向的源码；正文对 Agent Sandbox 使用 peeled source commit，SDK 同时记录 release tag object 与 source commit。Runtime `main@c26a7125d1ae6996a56f4d1441867d5e62a76227` 的 `embed` 分发、API 和配置变化仍属于未发布主线观察，不扩大稳定兼容承诺。
 
 ---
 
@@ -403,7 +403,7 @@ curl --fail-with-body \
 
 HTTP Header 名称大小写不敏感，但本文沿用源码中的规范拼写。**这一固定版本不支持 `X-Sandbox-ID` 和 `X-Sandbox-Port`，它们不是兼容别名。** 如果企业网关对外采用自定义 `X-*` 名称，必须在进入 Client Proxy 前显式重写为 `E2b-Sandbox-Id` 和 `E2b-Sandbox-Port`。
 
-对照边界：Agent Sandbox `v1.0.7` 是 annotated tag；其 Go Router（对照，不是 E2B 能力）也有自己的 scoped-token、path routing 与 `X-Sandbox-*` 约定，exact source 为 `807cc37107bd7c012115afac9fa9c3b77b8365c2`。不能因为两个项目都出现 Sandbox Router，就把 Agent Sandbox 的 Header、CRD 或 token 行为写成 E2B Infra 2026.30 的兼容接口。
+对照边界：Agent Sandbox `v1.0.12` 是 annotated tag；其 Go Router（对照，不是 E2B 能力）也有自己的 scoped-token、path routing 与 `X-Sandbox-*` 约定，exact source 为 `4863a629bd6ea0c53a70c1712c46058f4b46f81b`。不能因为两个项目都出现 Sandbox Router，就把 Agent Sandbox 的 Header、CRD 或 token 行为写成 E2B Infra 2026.30 的兼容接口。
 
 私有 ingress 还必须同时携带 Traffic Token；路由 Header 不是凭证，不提供认证或授权：
 
@@ -527,9 +527,9 @@ Orchestrator Proxy 的限流也不同于 Agent Router：它限制的是某个 Sa
 | catalog/目标 Sandbox 不存在、guest port 未开放、上游连接失败 | `502` |
 | 未分类的路由内部错误 | `500` |
 
-参考 Agent Sandbox Router 时，应只借鉴“静态入口 + Header 选择动态目标”的架构思想，HTTP 契约仍以 E2B 固定源码为准。对照材料升级为 Agent Sandbox 稳定版 `v1.0.7@807cc37107bd7c012115afac9fa9c3b77b8365c2`；该 annotated tag 的 tag object 是 `b3832ed88cb8acc57cc5e81072f551d52f14b32f`，正文链接使用 peeled source commit。v1.0.0 首次正式发布顶层 Go Router；v1.0.2 在保留 allow-all、TokenReview 和 HMAC scoped-token v1 迁移路径的同时，加入 Ed25519 scoped-token v2；v1.0.7 继续继承 scoped-token v2 与 Pod cache 绑定规则，并新增 sandboxd bearer-token 与 SDK 流式命令边界，见下文。它们都不是 E2B Infra 2026.30 的能力：
+参考 Agent Sandbox Router 时，应只借鉴“静态入口 + Header 选择动态目标”的架构思想，HTTP 契约仍以 E2B 固定源码为准。对照材料升级为 Agent Sandbox 稳定版 `v1.0.12@4863a629bd6ea0c53a70c1712c46058f4b46f81b`；该 annotated tag 的 tag object 是 `a678eb325c8f147e023e3857bdfc2b4b018898b0`，正文链接使用 peeled source commit。v1.0.0 首次正式发布顶层 Go Router；v1.0.2 在保留 allow-all、TokenReview 和 HMAC scoped-token v1 迁移路径的同时，加入 Ed25519 scoped-token v2；v1.0.12 继续继承 scoped-token v2 与 Pod cache 绑定规则，并新增 sandbox-scoped v2 token、suspend/resume、archive extract、`files.stat()` 与 streaming watcher，见下文。它们都不是 E2B Infra 2026.30 的能力：
 
-| 维度 | E2B Infra 2026.30 | Agent Sandbox v1.0.7 Go Router（对照，不是 E2B 能力） |
+| 维度 | E2B Infra 2026.30 | Agent Sandbox v1.0.12 Go Router（对照，不是 E2B 能力） |
 | --- | --- | --- |
 | 路由组件 | Client Proxy + Orchestrator Proxy 两级 | Kubernetes 中央 Router Deployment |
 | 路由 Header | `E2b-Sandbox-Id`、`E2b-Sandbox-Port` | `X-Sandbox-ID`、Namespace、Port、Pod-IP、Timeout |
@@ -591,7 +591,7 @@ v1.0.3（2026-09-17 发布）与 v1.0.4（2026-09-24 发布）继续沿用 v1bet
 
 #### Agent Sandbox v1.0.6 上一对照基线：多集群与 scoped-token 迁移边界
 
-Agent Sandbox `v1.0.6`（2026-10-08 发布）是本轮前的对照基线，继续沿用 v1beta1-only CRD 与先行迁移链，并新增多集群 WarmPool fleet planner，补齐 TypeScript `commands.start()` 与 Go/Python SDK 的行为对齐。以下表格保留其迁移证据；当前对照基线已升级到 v1.0.7。这些是 Agent Sandbox 的 Kubernetes fleet/SDK 能力，不属于 E2B Infra `2026.30` 的创建、fork、resume 或 workload identity 合同。
+Agent Sandbox `v1.0.6`（2026-10-08 发布）是更早的对照基线，继续沿用 v1beta1-only CRD 与先行迁移链，并新增多集群 WarmPool fleet planner，补齐 TypeScript `commands.start()` 与 Go/Python SDK 的行为对齐。以下表格保留其迁移证据；当前对照基线已升级到 v1.0.12。这些是 Agent Sandbox 的 Kubernetes fleet/SDK 能力，不属于 E2B Infra `2026.30` 的创建、fork、resume 或 workload identity 合同。
 
 | breaking/change | v1.0.6 行为 | 升级动作 |
 | --- | --- | --- |
@@ -605,9 +605,9 @@ Agent Sandbox `v1.0.6`（2026-10-08 发布）是本轮前的对照基线，继�
 
 共享域名可以减少 SDK 控制流量或自定义服务端客户端对高基数通配子域名的依赖，但不会自动替代所有 `getHost()` 业务 URL。部署仍需让 `sandbox.<domain>` 的 DNS、TLS、负载均衡和 Client Proxy 路由同时生效；若继续暴露编码 Host，还要保留对应的 wildcard DNS 与证书。官方 GCP IaC 中的 Cloud Armor 会识别小写形式 `e2b-sandbox-id`、`e2b-sandbox-port`，但对应规则是 `preview=true` 的观测/限流规则，不是认证策略，也不能替代 Traffic Token。
 
-#### Agent Sandbox v1.0.7 bearer-token、流式命令与 WarmPool 边界
+#### Agent Sandbox v1.0.7 bearer-token、流式命令与 WarmPool 边界（历史对照）
 
-Agent Sandbox `v1.0.7@807cc37107bd7c012115afac9fa9c3b77b8365c2` 是本轮确认的最新正式 source；它来自 annotated tag，tag object 为 `b3832ed88cb8acc57cc5e81072f551d52f14b32f`。本节只描述 Agent Sandbox 对照项目，不把这些接口写成 E2B Infra `2026.30` 的稳定 API，也不改变 Infra、E2B SDK 主线和 Agent Sandbox 三者的能力隔离。
+Agent Sandbox `v1.0.7@807cc37107bd7c012115afac9fa9c3b77b8365c2` 是上一轮确认的正式 source；它来自 annotated tag，tag object 为 `b3832ed88cb8acc57cc5e81072f551d52f14b32f`。本节只描述 Agent Sandbox 对照项目，不把这些接口写成 E2B Infra `2026.30` 的稳定 API，也不改变 Infra、E2B SDK 主线和 Agent Sandbox 三者的能力隔离。
 
 | breaking/change | v1.0.7 行为 | 升级与验证边界 |
 | --- | --- | --- |
@@ -620,6 +620,23 @@ Agent Sandbox `v1.0.7@807cc37107bd7c012115afac9fa9c3b77b8365c2` 是本轮确认�
 
 升级前导出 CRD、SandboxTemplate、Sandbox、SandboxWarmPool、RBAC、NetworkPolicy 和 SDK/runtime 配置。staging 验收至少包含：bearer-token 与健康检查、NetworkPolicy、信号退出码、Python 日志初始化、WarmPool scheduling gate/缺失模板/事件、Go streaming command、terminated Pod fail-fast，以及回滚到 v1.0.6 后旧客户端和对象是否可读。以上都是 Agent Sandbox 对照边界，不是 E2B Infra `2026.30` 的接口承诺。
 
+#### Agent Sandbox v1.0.12 suspend/resume、extract 与 scoped token
+
+Agent Sandbox `v1.0.12@4863a629bd6ea0c53a70c1712c46058f4b46f81b` 是当前稳定对照 source；它来自 annotated tag，tag object 为 `a678eb325c8f147e023e3857bdfc2b4b018898b0`。它继承 v1.0.7 的 bearer-token、流式命令和 WarmPool 边界，并新增：
+
+| 领域 | v1.0.12 行为 | 升级与验证边界 |
+| --- | --- | --- |
+| suspend/resume | Go/Python/TypeScript SDK 增加 `Suspend`/`Resume`/`IsSuspended`，通过 UID guard 修改 `spec.operatingMode`，释放 Pod 但保留 claim 与持久卷 | 运行进程、内存和 `emptyDir` 不保留；需要持久状态时配合 pod snapshot。验证暂停期间的 quota、PVC、Service 和恢复后的 UID/对象一致性 |
+| archive extract | Go/Python/TypeScript 增加 `files.extract()`，支持普通或 gzip tar，要求 sandboxd `v1.0.10+` | 旧 runtime 会失败；需验证路径穿越、压缩炸弹、权限、覆盖策略和失败清理 |
+| claim lifecycle | 创建时暴露 `ShutdownPolicy`（Delete/DeleteForeground/Retain）与 `TTLSecondsAfterFinished`；省略 policy 时 SDK 默认 `Delete`，CRD 默认 `Retain` | 两个默认值不同，必须显式设置；验证 timer、前台删除、保留 claim 和控制器重启 |
+| `files.stat()` | `sandboxd` 与 Python/TypeScript SDK 增加单路径 metadata，`modified_at` 改为 RFC3339Nano | 要求 sandboxd `v1.0.12+`；验证亚秒时间戳、缺失路径、目录与符号链接 |
+| watcher | TypeScript `sandbox.watcher.watch()` 通过 gRPC `FileWatcherService.WatchDir` 流式接收文件事件，需可选 gRPC peer 依赖 | 不是 Kubernetes event；需验证断流、重连、事件丢失和资源释放 |
+| WarmPool readiness | `SandboxWarmPool.spec.readinessGracePeriodSeconds` 可按池覆盖 controller/ConfigMap 的默认 5m，最小 30s | 修改字段不会把已存在 Sandbox 标为 stale；Helm 用户需先升级 CRD，再设置字段 |
+| scoped token | `authz.MintScopedTokenV2Sandbox` 生成绑定 `(namespace, name, uid)` 的 Ed25519 v2 token | 所有 `sandbox-router` 副本必须先升级，旧副本会以 `403` 拒绝新 token；验证过期、跨 Sandbox、端口/方法/路径边界 |
+| sandboxd 错误/管道 | ENOSPC/EDQUOT → `507`，ENAMETOOLONG → `400`，ENOTDIR → `404`；非 PTY 流式命令退出后关闭 stdout/stderr 管道 | 客户端需按新错误码重试/降级；验证磁盘配额、超长路径、父路径为文件和大输出场景 |
+
+这些仍是 Agent Sandbox 对照项目的能力，不写成 E2B Runtime 2026.30 或 E2B SDK 的接口承诺。
+
 #### 4.2.2 Public 与 Private ingress
 
 Infra 2026.30 的 `network.allowPublicTraffic` 默认值是 `true`。未设置或显式设为 `true` 时，业务端口（非 envd 控制端口）可以匿名访问；显式设为 `false` 时，创建响应会返回 `trafficAccessToken`，每次业务端口请求都必须在 `e2b-traffic-access-token` header 中携带它。
@@ -631,7 +648,7 @@ Infra 2026.30 的 `network.allowPublicTraffic` 默认值是 `true`。未设置�
 
 私有 ingress 不能只设置 `allowPublicTraffic=false`：Infra 2026.30 还要求创建请求启用 `secure=true`，否则 API 会拒绝创建，因为 envd 控制面必须有独立的 `envdAccessToken`。这两个开关保护不同路径，不能互相替代。
 
-下面的示例使用正式 SDK `e2b@2.57.0` 当前实现说明调用形态；TypeScript 与 Python 示例均固定到对应正式 tag 的 source commit `85dd0e5ac545747925d25f5fc24fef3f1ff9e8f2`，TypeScript tag object 为 `fd18ffa2e438e13a9555045f037844f5cabd91b3`，不改变本文的 Runtime 稳定基线。对应正式 tag 是已发布 SDK 证据，不把 Runtime `main` 的后续变化写入本文。
+下面的示例使用正式 SDK `e2b@2.67.1` 当前实现说明调用形态；TypeScript 与 Python 示例均固定到对应正式 tag 的 source commit `409068c865cdbc38c968088f6a274d1421b712c2`，TypeScript tag object 为 `58276b152e0641c5135832c5f1621f180d739649`，不改变本文的 Runtime 稳定基线。对应正式 tag 是已发布 SDK 证据，不把 Runtime `main` 的后续变化写入本文。
 
 ```typescript
 import { Sandbox } from "e2b"
@@ -654,11 +671,13 @@ console.log(response.status)
 
 该 SDK 快照的 Python 实现已把 REST API、envd RPC 和 envd HTTP API 逐步迁到 pyqwest transport，并按 proxy/streaming 维度复用线程安全连接池；同步 Sandbox 也只创建一个普通 envd HTTP client，交给 Filesystem、Commands 和 Pty 共用，流式下载另用带 60 秒 idle-read bound 的 sibling client。这是客户端连接与 transport 重构，不改变上面 `getHost()`、共享 envd URL、官方路由 Header、Traffic Token 或 Infra 端代理契约。
 
-SDK 的 MCP 创建流程也增加了补偿边界：远端 Sandbox 已创建但 `mcp-gateway` 启动失败时，JavaScript 和 Python SDK 会 best-effort `kill()` 已分配实例，再抛出带 stderr 的 `SandboxError` / `SandboxException`；异步 Python 不吞掉 cleanup 中的 `CancelledError`。这避免调用者拿不到 Sandbox 对象时留下运行中实例，但它是 SDK 主线行为，不代表 Infra 2026.30 新增了控制面事务或原子创建语义。
+SDK 的 MCP 创建流程也增加了补偿边界：远端 Sandbox 已创建但 `mcp-gateway` 启动失败时，JavaScript 和 Python SDK 会 best-effort `kill()` 已分配实例，再抛出带 stderr 的 `SandboxError` / `SandboxException`；异步 Python 不吞掉 cleanup 中的 `CancelledError`。这避免调用者拿不到 Sandbox 对象时留下运行中实例，但它是 SDK 行为，不代表 Runtime 2026.30 新增了控制面事务或原子创建语义。
 
-审校时的 SDK `e2b@2.57.0` / `@e2b/python-sdk@2.57.0` 包含与 Runtime 2026.30 `iam.tokens` 对接的客户端形态：Sandbox 可声明 IAM workload identity，TypeScript `Secret` 暴露 `iamToken`，Python 对应属性为 `iam_token`；network transform callback 会收到 token placeholder，供受信任的网络变换器在发送请求时填充，而不是把长期凭据写进 Sandbox URL。SDK 同时对 token name 做格式校验，非法名称在客户端被拒绝。Python SDK 的 `http2` transport 参数允许调用方显式选择 HTTP/2，但服务端是否支持仍由 Runtime 部署和入口代理决定。这些客户端接口现在以正式 SDK release 为证据，但不能反向扩大 Runtime 2026.30 的部署兼容范围。
+`e2b@2.67.1` / `@e2b/python-sdk@2.67.1` 在 2.57.0 之后新增了影响调用形态的客户端能力：`exposeLocalhostPorts`（Python `expose_localhost_ports`）可禁止通过 Sandbox URL 访问只监听 loopback 的服务，设为 `false` 需要 envd 0.12.0+ 的 template；`lifecycle.pausedRetentionMs`（Python 秒数）和 `setPausedRetention()` 控制暂停 Sandbox 的保留时间，Sandbox info/list 会返回 `pausedExpiresAt`。2.67.1 本身只更新 `undici`、`jose`、`ws` 等运行时依赖。这些是 SDK 侧接口；服务端是否支持、template 的 envd 版本和部署策略仍需单独验证。
 
-服务端 workload identity/`iam.tokens` 已属于 Runtime 2026.30 稳定基线，`Secret.iamToken`/`iam_token`、callback placeholder、token name validation 与 `http2` 的具体客户端接口固定在 SDK `2.57.0` 正式 release；不能倒推为任意未来 SDK 或任意 Runtime 主线都保持相同合同。部署还必须同时启用服务端 admission gate 和身份 provider；只升级 SDK 不会自动启用 IAM。
+审校时的 SDK `e2b@2.67.1` / `@e2b/python-sdk@2.67.1` 仍包含与 Runtime 2026.30 `iam.tokens` 对接的客户端形态：Sandbox 可声明 IAM workload identity，TypeScript `Secret` 暴露 `iamToken`，Python 对应属性为 `iam_token`；network transform callback 会收到 token placeholder，供受信任的网络变换器在发送请求时填充，而不是把长期凭据写进 Sandbox URL。SDK 同时对 token name 做格式校验，非法名称在客户端被拒绝。Python SDK 的 `http2` transport 参数允许调用方显式选择 HTTP/2，但服务端是否支持仍由 Runtime 部署和入口代理决定。这些客户端接口现在以正式 SDK release 为证据，但不能反向扩大 Runtime 2026.30 的部署兼容范围。
+
+服务端 workload identity/`iam.tokens` 已属于 Runtime 2026.30 稳定基线，`Secret.iamToken`/`iam_token`、callback placeholder、token name validation 与 `http2` 的具体客户端接口固定在 SDK `2.67.1` 正式 release；不能倒推为任意未来 SDK 或任意 Runtime 主线都保持相同合同。部署还必须同时启用服务端 admission gate 和身份 provider；只升级 SDK 不会自动启用 IAM。
 
 ```python
 import httpx
@@ -1567,17 +1586,18 @@ E2B 适合这些场景：
 
 ## 附录 A：固定版本与官方来源
 
-本文的服务端兼容边界固定在 E2B Runtime `2026.30@f32ee8a2a50052f32e3632ceb451111a98dd5104`。SDK 正式证据固定为 `e2b@2.57.0` 与 `@e2b/python-sdk@2.57.0`：TypeScript tag object 为 `fd18ffa2e438e13a9555045f037844f5cabd91b3`，两套 SDK 的 source commit 均为 `85dd0e5ac545747925d25f5fc24fef3f1ff9e8f2`，用于证明 `getHost()`、`trafficAccessToken`、示例调用形态，以及记录 transport/MCP cleanup/IAM 客户端边界；Host 编码、共享 envd URL、官方路由 Header 注入与 token 属性的观察不改变 Runtime 2026.30 的稳定承诺。Agent Sandbox `v1.0.7@807cc37107bd7c012115afac9fa9c3b77b8365c2`（tag object `b3832ed88cb8acc57cc5e81072f551d52f14b32f`）只作 Kubernetes Sandbox、Router、SDK/RL 与迁移契约对照。另注：官方基础设施仓库已更名为 [`e2b-dev/runtime`](https://github.com/e2b-dev/runtime)，`2026.30` Release 仍挂在更名后的仓库；当前来源链接统一使用新仓库名，历史同步记录保留旧名称以便追溯。`runtime/main@0bb1c43fa22e5187b80890b24be14711ff7db6bc` 的 `embed` 分发、API 和配置变化暂不属于稳定兼容范围。
+本文的服务端兼容边界固定在 E2B Runtime `2026.30@f32ee8a2a50052f32e3632ceb451111a98dd5104`。SDK 正式证据固定为 `e2b@2.67.1` 与 `@e2b/python-sdk@2.67.1`：TypeScript tag object 为 `58276b152e0641c5135832c5f1621f180d739649`，Python tag object 为 `60678c450571183186d37b7fe10f49477e839b24`，两套 SDK 的 source commit 均为 `409068c865cdbc38c968088f6a274d1421b712c2`，用于证明 `getHost()`、`trafficAccessToken`、示例调用形态，以及记录 transport/MCP cleanup/IAM/`exposeLocalhostPorts`/paused retention 边界；Host 编码、共享 envd URL、官方路由 Header 注入与 token 属性的观察不改变 Runtime 2026.30 的稳定承诺。Agent Sandbox `v1.0.12@4863a629bd6ea0c53a70c1712c46058f4b46f81b`（tag object `a678eb325c8f147e023e3857bdfc2b4b018898b0`）只作 Kubernetes Sandbox、Router、SDK/RL 与迁移契约对照。另注：官方基础设施仓库已更名为 [`e2b-dev/runtime`](https://github.com/e2b-dev/runtime)，`2026.30` Release 仍挂在更名后的仓库；当前来源链接统一使用新仓库名，历史同步记录保留旧名称以便追溯。`runtime/main@c26a7125d1ae6996a56f4d1441867d5e62a76227` 的 `embed` 分发、API 和配置变化暂不属于稳定兼容范围。
 
 | 主题 | 官方固定快照 |
 | --- | --- |
 | Runtime 2026.30 完整源码 | [e2b-dev/runtime@f32ee8a](https://github.com/e2b-dev/runtime/tree/f32ee8a2a50052f32e3632ceb451111a98dd5104) |
 | Runtime 2026.30 Release | <https://github.com/e2b-dev/runtime/releases/tag/2026.30> |
-| TypeScript SDK `e2b@2.57.0` Release | <https://github.com/e2b-dev/e2b/releases/tag/e2b%402.57.0> |
-| TypeScript SDK `e2b@2.57.0` tag object | <https://github.com/e2b-dev/e2b/tree/fd18ffa2e438e13a9555045f037844f5cabd91b3> |
-| E2B SDK `2.57.0` exact source | <https://github.com/e2b-dev/e2b/tree/85dd0e5ac545747925d25f5fc24fef3f1ff9e8f2> |
-| Python SDK `@e2b/python-sdk@2.57.0` Release | <https://github.com/e2b-dev/e2b/releases/tag/%40e2b%2Fpython-sdk%402.57.0> |
-| Python SDK `@e2b/python-sdk@2.57.0` tag object | <https://github.com/e2b-dev/e2b/tree/39a66fd13c00b864384804ffa5ccbc4d770f7073> |
+| TypeScript SDK `e2b@2.67.1` Release | <https://github.com/e2b-dev/e2b/releases/tag/e2b%402.67.1> |
+| TypeScript SDK `e2b@2.67.1` tag object | <https://github.com/e2b-dev/e2b/tree/58276b152e0641c5135832c5f1621f180d739649> |
+| E2B SDK `2.67.1` exact source | <https://github.com/e2b-dev/e2b/tree/409068c865cdbc38c968088f6a274d1421b712c2> |
+| Python SDK `@e2b/python-sdk@2.67.1` Release | <https://github.com/e2b-dev/e2b/releases/tag/%40e2b%2Fpython-sdk%402.67.1> |
+| Python SDK `@e2b/python-sdk@2.67.1` tag object | <https://github.com/e2b-dev/e2b/tree/60678c450571183186d37b7fe10f49477e839b24> |
+| TypeScript SDK `e2b@2.57.0` Release（历史基线） | <https://github.com/e2b-dev/e2b/releases/tag/e2b%402.57.0> |
 | 删除 control-plane access-token 表 | [`20260823120000_drop_access_tokens.sql`](https://github.com/e2b-dev/runtime/blob/f32ee8a2a50052f32e3632ceb451111a98dd5104/packages/db/migrations/20260823120000_drop_access_tokens.sql) |
 | Secrets metadata API | [`handlers/secrets.go`](https://github.com/e2b-dev/runtime/blob/f32ee8a2a50052f32e3632ceb451111a98dd5104/packages/api/internal/handlers/secrets.go) |
 | Filesystem-only resume | [`handlers/sandbox_resume.go`](https://github.com/e2b-dev/runtime/blob/f32ee8a2a50052f32e3632ceb451111a98dd5104/packages/api/internal/handlers/sandbox_resume.go) |
@@ -1618,10 +1638,12 @@ E2B 适合这些场景：
 | envd loopback 端口扫描与 `socat` 转发 | [`envd/internal/port/forward.go`](https://github.com/e2b-dev/runtime/blob/f32ee8a2a50052f32e3632ceb451111a98dd5104/packages/envd/internal/port/forward.go) |
 | envd `1s` 扫描周期与转发器启动 | [`envd/main.go`](https://github.com/e2b-dev/runtime/blob/f32ee8a2a50052f32e3632ceb451111a98dd5104/packages/envd/main.go) |
 | guest 各类监听地址可达性集成测试 | [`localhost_bind_test.go`](https://github.com/e2b-dev/runtime/blob/f32ee8a2a50052f32e3632ceb451111a98dd5104/tests/integration/internal/tests/envd/localhost_bind_test.go) |
-| Agent Sandbox v1.0.7 release | <https://github.com/kubernetes-sigs/agent-sandbox/releases/tag/v1.0.7> |
-| Agent Sandbox v1.0.7 tag object | <https://github.com/kubernetes-sigs/agent-sandbox/tree/b3832ed88cb8acc57cc5e81072f551d52f14b32f> |
-| Agent Sandbox v1.0.7 exact source | [`agent-sandbox` v1.0.7@807cc371](https://github.com/kubernetes-sigs/agent-sandbox/tree/807cc37107bd7c012115afac9fa9c3b77b8365c2) |
-| Agent Sandbox v1.0.0 migration guide（v1.0.7 继承） | [`docs/api-migration-guide.md`](https://github.com/kubernetes-sigs/agent-sandbox/blob/807cc37107bd7c012115afac9fa9c3b77b8365c2/docs/api-migration-guide.md) |
+| Agent Sandbox v1.0.12 release | <https://github.com/kubernetes-sigs/agent-sandbox/releases/tag/v1.0.12> |
+| Agent Sandbox v1.0.12 tag object | <https://github.com/kubernetes-sigs/agent-sandbox/tree/a678eb325c8f147e023e3857bdfc2b4b018898b0> |
+| Agent Sandbox v1.0.12 exact source | [`agent-sandbox` v1.0.12@4863a62](https://github.com/kubernetes-sigs/agent-sandbox/tree/4863a629bd6ea0c53a70c1712c46058f4b46f81b) |
+| Agent Sandbox v1.0.7 release（历史对照） | <https://github.com/kubernetes-sigs/agent-sandbox/releases/tag/v1.0.7> |
+| Agent Sandbox v1.0.7 exact source（历史对照） | <https://github.com/kubernetes-sigs/agent-sandbox/tree/807cc37107bd7c012115afac9fa9c3b77b8365c2> |
+| Agent Sandbox v1.0.0 migration guide（v1.0.12 继承） | [`docs/api-migration-guide.md`](https://github.com/kubernetes-sigs/agent-sandbox/blob/4863a629bd6ea0c53a70c1712c46058f4b46f81b/docs/api-migration-guide.md) |
 | Agent Sandbox `Authorizer` target interface | [`authz/authorizer.go`](https://github.com/kubernetes-sigs/agent-sandbox/blob/807cc37107bd7c012115afac9fa9c3b77b8365c2/sandbox-router/authz/authorizer.go) |
 | Agent Sandbox scoped-token v2 | [`authz/scopedtoken_v2.go`](https://github.com/kubernetes-sigs/agent-sandbox/blob/807cc37107bd7c012115afac9fa9c3b77b8365c2/sandbox-router/authz/scopedtoken_v2.go) |
 | Agent Sandbox bearer-token auth | [`auth.go`](https://github.com/kubernetes-sigs/agent-sandbox/blob/807cc37107bd7c012115afac9fa9c3b77b8365c2/sandboxd/pkg/server/auth.go) |
@@ -1646,7 +1668,7 @@ E2B 适合这些场景：
 
 ### A.1 合并前历史证据（迁移审计）
 
-以下链接来自合并前的 SDK 与 Agent Sandbox v1.0.4 文档。当前正文已升级到正式 SDK `e2b@2.57.0` / `@e2b/python-sdk@2.57.0` 与 Agent Sandbox `v1.0.7@807cc371`；旧链接仅用于复核迁移前证据，不扩大 Runtime `2026.30` 的稳定兼容范围。
+以下链接来自合并前的 SDK 与 Agent Sandbox v1.0.4 文档。当前正文已升级到正式 SDK `e2b@2.67.1` / `@e2b/python-sdk@2.67.1` 与 Agent Sandbox `v1.0.12@4863a62`；旧链接仅用于复核迁移前证据，不扩大 Runtime `2026.30` 的稳定兼容范围。
 
 - E2B SDK 旧版 TypeScript connection config：<https://github.com/e2b-dev/e2b/blob/ccaf9fc0ffe6ac39c7ec786af7608ab1de19467b/packages/js-sdk/src/connectionConfig.ts>
 - E2B SDK 旧版 TypeScript Sandbox：<https://github.com/e2b-dev/e2b/blob/ccaf9fc0ffe6ac39c7ec786af7608ab1de19467b/packages/js-sdk/src/sandbox/index.ts>
@@ -1660,6 +1682,7 @@ E2B 适合这些场景：
 - Agent Sandbox v1.0.4 exact source：<https://github.com/kubernetes-sigs/agent-sandbox/tree/810726d89c71da77cdc82668bca1b00f5cd21ed8>
 - Agent Sandbox v1.0.4 Python Router：<https://github.com/kubernetes-sigs/agent-sandbox/blob/810726d89c71da77cdc82668bca1b00f5cd21ed8/clients/python/agentic-sandbox-client/sandbox-router/sandbox_router.py>
 - Agent Sandbox v1.0.4 migration guide：<https://github.com/kubernetes-sigs/agent-sandbox/blob/810726d89c71da77cdc82668bca1b00f5cd21ed8/docs/api-migration-guide.md>
+- Agent Sandbox v1.0.7 migration guide：<https://github.com/kubernetes-sigs/agent-sandbox/blob/807cc37107bd7c012115afac9fa9c3b77b8365c2/docs/api-migration-guide.md>
 - Agent Sandbox v1.0.4 RL fleet：<https://github.com/kubernetes-sigs/agent-sandbox/blob/810726d89c71da77cdc82668bca1b00f5cd21ed8/examples/agent-sandbox-rl/agent_sandbox_rl/fleet.py>
 - Agent Sandbox v1.0.4 sandboxd guide：<https://github.com/kubernetes-sigs/agent-sandbox/blob/810726d89c71da77cdc82668bca1b00f5cd21ed8/packages/sandboxd/USER_GUIDE.md>
 - Agent Sandbox v1.0.4 Router README：<https://github.com/kubernetes-sigs/agent-sandbox/blob/810726d89c71da77cdc82668bca1b00f5cd21ed8/sandbox-router/README.md>
