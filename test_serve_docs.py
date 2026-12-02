@@ -691,13 +691,13 @@ class RenderDocLayoutTest(unittest.TestCase):
         self.assertEqual(registered_docs, markdown_docs)
         for doc in deep_dive_docs:
             with self.subTest(document=Path(doc["src"]).name):
-                self.assertIn("2026-10-20", doc["meta"])
+                self.assertIn("2026-12-02", doc["meta"])
                 self.assertNotIn("2026-09-17", doc["meta"])
                 self.assertNotIn("2026-09-06", doc["meta"])
                 self.assertNotIn("2026-09-01", doc["meta"])
                 self.assertNotIn("2026-08-22", doc["meta"])
                 markdown_text = Path(doc["src"]).read_text(encoding="utf-8")
-                self.assertIn("审校日期：2026-10-20", markdown_text)
+                self.assertIn("审校日期：2026-12-02", markdown_text)
                 self.assertNotIn("审校日期：2026-09-17", markdown_text)
                 self.assertNotIn("审校日期：2026-09-06", markdown_text)
                 self.assertNotIn("审校日期：2026-08-22", markdown_text)
@@ -893,7 +893,7 @@ class RenderDocLayoutTest(unittest.TestCase):
         entries = re.findall(r"^\| \[.*?\]\(([^)#]+\.md)\)", readme, re.M)
         self.assertEqual(set(entries), {Path(doc["src"]).name for doc in serve_docs.DOCS})
         self.assertEqual(len(entries), 7)
-        for term in ("2026-10-20", "exact source commit", "tag-only", "未发布主线快照", "26.03.1", "v0.21.0", "docs_migration.json", "不提供旧地址重定向"):
+        for term in ("2026-12-02", "exact source commit", "tag-only", "未发布主线快照", "26.10.0", "v0.21.0", "docs_migration.json", "不提供旧地址重定向"):
             self.assertIn(term, readme)
         # All former README revision pins remain verifiable in their domain documents.
         corpus = "\n".join(Path(doc["src"]).read_text() for doc in serve_docs.DOCS)
@@ -915,7 +915,7 @@ class RenderDocLayoutTest(unittest.TestCase):
         self.assertEqual(doc["hero"], "基础设施访问治理：Self-hosted 平台对比")
         self.assertEqual(
             doc["meta"],
-            "Teleport v18.10.0 · Bastion v3.24.01 · Warpgate v0.29.2 · Boundary v0.21.3 · Pomerium v0.33.4 · Guacamole 1.6.0 tag-only · 2026-10-20",
+            "Teleport v18.11.10 · Bastion v3.25.00 · Warpgate v0.31.1 · Boundary v0.21.3 · Pomerium v0.34.2 · Guacamole 1.6.0 tag-only · 2026-12-02",
         )
         for summary_term in (
             "六个平台",
@@ -931,9 +931,9 @@ class RenderDocLayoutTest(unittest.TestCase):
 
         for source_link in (
             "https://github.com/gravitational/teleport/tree/"
-            "ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d",
-            "https://github.com/ovh/the-bastion/releases/tag/v3.24.01",
-            "https://github.com/warp-tech/warpgate/releases/tag/v0.29.2",
+            "a2409e75364ef312099347782bd71e86dcaf8d10",
+            "https://github.com/ovh/the-bastion/releases/tag/v3.25.00",
+            "https://github.com/warp-tech/warpgate/releases/tag/v0.31.1",
             "https://developer.hashicorp.com/boundary/docs/concepts",
             "https://www.pomerium.com/docs",
             "https://guacamole.apache.org/doc/gug/",
@@ -943,9 +943,9 @@ class RenderDocLayoutTest(unittest.TestCase):
 
         markdown_text = Path(doc["src"]).read_text(encoding="utf-8")
         for required_text in (
-            "审校日期：2026-10-20",
-            "v18.10.0",
-            "v0.29.2@5c5ee3f2e300ff01d305c3fe9301fe68ec1ad934",
+            "审校日期：2026-12-02",
+            "v18.11.10",
+            "v0.31.1@492cabc6b4861d4f5b86779f470dab42787d3a25",
             "ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d",
             "lightweight tag",
             "GNU AGPL-3.0",
@@ -979,7 +979,7 @@ class RenderDocLayoutTest(unittest.TestCase):
             "proxy-sync",
             "Auth→Proxy→Agent",
             "v19.*-dev.*",
-            "v0.33.4@5cd94927fee53f35a2bbd77797cc9524094bff78",
+            "v0.34.2@85e8e7b85806924d41343fd5703ac9c491f95965",
             "v0.33.2` 虽有 tag，但 release build 失败",
         ):
             with self.subTest(required_text=required_text):
@@ -1013,7 +1013,7 @@ class RenderDocLayoutTest(unittest.TestCase):
         )
         self.assertIn("基础设施访问治理：Self-hosted 平台对比", index_html)
         self.assertIn('/Teleport-Deep-Dive.html', index_html)
-        self.assertIn("Teleport v18.10.0", index_html)
+        self.assertIn("Teleport v18.11.10", index_html)
 
     def test_kubernetes_blog_doc_is_registered_rendered_and_source_backed(self):
         docs_by_src = {Path(doc["src"]).name: doc for doc in serve_docs.DOCS}
@@ -1049,15 +1049,15 @@ class RenderDocLayoutTest(unittest.TestCase):
             "https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/",
             "https://kubernetes.io/docs/",
             "https://kep.k8s.io/5966",
-            "f78e722310e50bcaca9276be22276d9e91d91308",
+            "f81a9c5f95912fd97b7c8aa4966301aeae84a253",
         ):
             with self.subTest(source_link=source_link):
                 self.assertIn(source_link, doc["footer"])
 
         markdown_text = Path(doc["src"]).read_text(encoding="utf-8")
         for required_text in (
-            "审校日期：2026-10-20",
-            "v1.37.1@f78e722310e50bcaca9276be22276d9e91d91308",
+            "审校日期：2026-12-02",
+            "v1.37.3@f81a9c5f95912fd97b7c8aa4966301aeae84a253",
             "2026-09-02",
             "2026-09-03",
             "2026-09-04",
@@ -1124,26 +1124,26 @@ class RenderDocLayoutTest(unittest.TestCase):
         markdown_text = Path(doc["src"]).read_text(encoding="utf-8")
 
         for release in (
-            "AIPerf v0.13.0",
-            "GuideLLM v0.7.4",
-            "inference-perf v0.7.0",
-            "SGLang v0.5.21",
-            "vLLM v0.31.0",
-            "EvalScope v1.13.0",
+            "AIPerf v0.14.0",
+            "GuideLLM v0.8.1",
+            "inference-perf v0.7.1",
+            "SGLang v0.5.23",
+            "vLLM v0.34.0",
+            "EvalScope v1.15.1",
         ):
             self.assertIn(release, doc["meta"])
         self.assertIn("genai-bench/tree/v0.0.5", doc["footer"])
-        self.assertIn("e00930c5489053f26d86b179cee0d087f846acbb", doc["footer"])
-        self.assertIn("db9527a46873454610df6dbedf79a36d6bf1a7f6", doc["footer"])
+        self.assertIn("297e54fd105e974cdf401e5b4d20253a22c16f90", doc["footer"])
+        self.assertIn("62d4bc3c7e33b1b6c906e233e6af2d3506c482ca", doc["footer"])
         for exact_commit in (
-            "794f8bb75f8582f22e412d7e650fc71ca2a3d21a",
-            "291a6e609c3eb52d6eadcedecc7a056e396cd5eb",
-            "5804ea6b7ebd2bfceff29cf113311ed3af95146e",
-            "498027686e6e3cf4eb32405a3fd21c65ff9237f1",
+            "1f5db27cec9871aa95fb894f9c333b4102709753",
+            "597bc014ef78daeb11312374022430939b611f11",
+            "fb31686a48d79682f761a4620101b961c5052874",
+            "80b79a8c714739a3d4b745564174812cebce57dc",
             "4f873e03719c947a101647c6646954d5ebc3d35b",
-            "e00930c5489053f26d86b179cee0d087f846acbb",
-            "db9527a46873454610df6dbedf79a36d6bf1a7f6",
-            "9e441efe48756928e453ff26694d6e5af1a9c71d",
+            "297e54fd105e974cdf401e5b4d20253a22c16f90",
+            "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca",
+            "6329349a11451f79f0c094c6cdad1d8772ff072c",
         ):
             self.assertIn(exact_commit, markdown_text)
         self.assertIn("text-to-speech", markdown_text)
@@ -1268,62 +1268,62 @@ class RenderDocLayoutTest(unittest.TestCase):
         expected_commits = {
             ("E2B-Deep-Dive.md", "component"): (
                 "f32ee8a2a50052f32e3632ceb451111a98dd5104",
-                "85dd0e5ac545747925d25f5fc24fef3f1ff9e8f2",
-                "807cc37107bd7c012115afac9fa9c3b77b8365c2",
+                "409068c865cdbc38c968088f6a274d1421b712c2",
+                "4863a629bd6ea0c53a70c1712c46058f4b46f81b",
             ),
             ("E2B-Deep-Dive.md", "sdk-release"): (
-                "fd18ffa2e438e13a9555045f037844f5cabd91b3",
-                "39a66fd13c00b864384804ffa5ccbc4d770f7073",
-                "85dd0e5ac545747925d25f5fc24fef3f1ff9e8f2",
+                "58276b152e0641c5135832c5f1621f180d739649",
+                "60678c450571183186d37b7fe10f49477e839b24",
+                "409068c865cdbc38c968088f6a274d1421b712c2",
             ),
             ("Teleport-Deep-Dive.md", "component"): (
-                "ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d",
-                "5c5ee3f2e300ff01d305c3fe9301fe68ec1ad934",
-                "5cd94927fee53f35a2bbd77797cc9524094bff78",
+                "a2409e75364ef312099347782bd71e86dcaf8d10",
+                "492cabc6b4861d4f5b86779f470dab42787d3a25",
+                "85e8e7b85806924d41343fd5703ac9c491f95965",
             ),
             ("Multica-Deep-Dive.md", "component"): (
-                "7ab92d7622ecd81d179a8d83ae2dea74835a5069",
+                "35b54a3742bb51bdf5ffa688655367ec98044862",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'gpu-operator'): (
-                "5a9c8a8b3f5bac7fb06ad3c2a05771fceb8b4832",
+                "dd9e4347feefa8e46622c78b8bd799820710bf10",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'hami'): (
-                "4707fb02c91c545bc7343ce26dba4c32919f9a3e",
+                "1204f6fcfcc76bd6c4a5940035ab3f78877b1877",
             ),
             ('AI-Inference-Deep-Dive.md', 'dynamo'): (
-                "2093662a4d4e5fd318732935213dde08dc7be818",
-                "ac6d03a87a550c8188c3ed59f187b90d4f0554f5",
+                "1a96a04cc606e5f36c5a473f5127cf9b860679c2",
+                "fd606d605178db96706bfd48f50851c744501a1d",
             ),
             ('AI-Inference-Deep-Dive.md', 'mooncake'): (
-                "719735896c86b56fabec6cf3e825fb2ea640597a",
+                "e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'k8s-scheduler'): (
-                "f78e722310e50bcaca9276be22276d9e91d91308",
+                "f81a9c5f95912fd97b7c8aa4966301aeae84a253",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'k8s-history'): (
-                "f78e722310e50bcaca9276be22276d9e91d91308",
+                "f81a9c5f95912fd97b7c8aa4966301aeae84a253",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'ai-schedulers'): (
-                "296ec3db567abbe36b65a63695710e3d3f3d0bdb",
-                "e33b8353e66dd6ed86fd4913660f88f8dbd17955",
-                "279f61c6d55b20bd47a43f2560c1b4f646a55547",
-                "41f27d567fb5bdaf2cab01e1caaf48f7e266eefb",
+                "4a96ab96c2a68a43d735d70bf75d2d7f38f47b17",
+                "c9b6835baa9d64bbbb2657dfd86ad54d83e506d1",
+                "45ceacdcfa38206ef0bacdb90381efac5deed337",
+                "a2543678633b4e30fda413f8ad386fc34e10f8ae",
             ),
             ('AI-Inference-Deep-Dive.md', 'benchmark'): (
-                "794f8bb75f8582f22e412d7e650fc71ca2a3d21a",
-                "291a6e609c3eb52d6eadcedecc7a056e396cd5eb",
-                "5804ea6b7ebd2bfceff29cf113311ed3af95146e",
-                "498027686e6e3cf4eb32405a3fd21c65ff9237f1",
-                "e00930c5489053f26d86b179cee0d087f846acbb",
-                "db9527a46873454610df6dbedf79a36d6bf1a7f6",
-                "9e441efe48756928e453ff26694d6e5af1a9c71d",
+                "1f5db27cec9871aa95fb894f9c333b4102709753",
+                "597bc014ef78daeb11312374022430939b611f11",
+                "fb31686a48d79682f761a4620101b961c5052874",
+                "80b79a8c714739a3d4b745564174812cebce57dc",
+                "297e54fd105e974cdf401e5b4d20253a22c16f90",
+                "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca",
+                "6329349a11451f79f0c094c6cdad1d8772ff072c",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'kserve'): (
                 "d1482554fc4f66dd41aee70e01f5174e24f265bd",
-                "bb22cc477a6bd317bb2c7e357a85efcab8c7462a",
+                "6527334b73d142bfb30e49ccae81d22b12a33e29",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'volcano-upgrade'): (
-                "41f27d567fb5bdaf2cab01e1caaf48f7e266eefb",
+                "a2543678633b4e30fda413f8ad386fc34e10f8ae",
             ),
         }
         for (filename, component), commits in expected_commits.items():
@@ -1336,28 +1336,24 @@ class RenderDocLayoutTest(unittest.TestCase):
         docs_dir = Path(__file__).resolve().parent
         cases = {
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'k8s-scheduler'): (
-                "d2b770f4c94636a992534a8d3156b6b2d8e82ac3",
-                "f78e722310e50bcaca9276be22276d9e91d91308",
+                "97e53797606b3555558f6f5f64ca133d6fef5c4e",
+                "f81a9c5f95912fd97b7c8aa4966301aeae84a253",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'volcano-upgrade'): (
-                "b4ad252f3fd42c766d11d204e97622cddbbe4bd5",
-                "41f27d567fb5bdaf2cab01e1caaf48f7e266eefb",
+                "8295f9e7a37a3d713ef6b3c25b4a0a069dbf44dd",
+                "a2543678633b4e30fda413f8ad386fc34e10f8ae",
             ),
             ("E2B-Deep-Dive.md", "component"): (
-                "b3832ed88cb8acc57cc5e81072f551d52f14b32f",
-                "807cc37107bd7c012115afac9fa9c3b77b8365c2",
+                "a678eb325c8f147e023e3857bdfc2b4b018898b0",
+                "4863a629bd6ea0c53a70c1712c46058f4b46f81b",
             ),
             ("E2B-Deep-Dive.md", "sdk-release"): (
-                "fd18ffa2e438e13a9555045f037844f5cabd91b3",
-                "85dd0e5ac545747925d25f5fc24fef3f1ff9e8f2",
-            ),
-            ("Multica-Deep-Dive.md", "component"): (
-                "0854695681139a5b0dce03aaf3583752a65409ed",
-                "7ab92d7622ecd81d179a8d83ae2dea74835a5069",
+                "58276b152e0641c5135832c5f1621f180d739649",
+                "409068c865cdbc38c968088f6a274d1421b712c2",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'ai-schedulers'): (
-                "b0fbbfe44ff20ee7f74cc0485c1a6812fe999a93",
-                "296ec3db567abbe36b65a63695710e3d3f3d0bdb",
+                "c57878f971d7de7061118da03ca23fb468b5a4a6",
+                "4a96ab96c2a68a43d735d70bf75d2d7f38f47b17",
             ),
         }
         docs_by_src = {Path(doc["src"]).name: doc for doc in serve_docs.DOCS}
@@ -1385,12 +1381,12 @@ class RenderDocLayoutTest(unittest.TestCase):
         )
         for version, source_commit in (
             (
-                "v0.1.0-alpha.16",
-                "e33b8353e66dd6ed86fd4913660f88f8dbd17955",
+                "v0.2.1-beta1",
+                "c9b6835baa9d64bbbb2657dfd86ad54d83e506d1",
             ),
             (
-                "v0.18.6",
-                "279f61c6d55b20bd47a43f2560c1b4f646a55547",
+                "v0.19.1",
+                "45ceacdcfa38206ef0bacdb90381efac5deed337",
             ),
         ):
             with self.subTest(version=version):
@@ -1401,36 +1397,36 @@ class RenderDocLayoutTest(unittest.TestCase):
     def test_current_cards_exclude_superseded_primary_baselines(self):
         docs_by_src = {Path(doc["src"]).name: doc for doc in serve_docs.DOCS}
         expected = {
-            ('AI-Inference-Deep-Dive.md', 'mooncake'): ("v0.3.13.post1", "v0.3.12.post1"),
-            ('AI-Inference-Deep-Dive.md', 'dynamo'): ("Dynamo v1.5.1", "Dynamo v1.4.2"),
-            ("Teleport-Deep-Dive.md", "component"): ("Teleport v18.10.0", "Teleport v19"),
+            ('AI-Inference-Deep-Dive.md', 'mooncake'): ("v0.3.14", "v0.3.13.post1"),
+            ('AI-Inference-Deep-Dive.md', 'dynamo'): ("Dynamo v1.7.0", "Dynamo v1.5.1"),
+            ("Teleport-Deep-Dive.md", "component"): ("Teleport v18.11.10", "Teleport v18.10.0"),
             ("E2B-Deep-Dive.md", "component"): ("E2B Runtime 2026.30", "E2B Runtime 2026.29"),
-            ("Multica-Deep-Dive.md", "component"): ("Multica v0.6.2", "Multica v0.4.44"),
-            ('AI-Inference-Deep-Dive.md', 'benchmark'): ("vLLM v0.31.0", "vLLM v0.29.0"),
+            ("Multica-Deep-Dive.md", "component"): ("Multica v0.13.0", "Multica v0.6.2"),
+            ('AI-Inference-Deep-Dive.md', 'benchmark'): ("vLLM v0.34.0", "vLLM v0.31.0"),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'ai-schedulers'): (
+                "Kueue v0.21.0",
                 "Kueue v0.20.2",
-                "Kueue v0.19.4",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'ai-schedulers-grove'): (
-                "Grove alpha.16",
-                "Grove alpha.15",
+                "Grove v0.2.1-beta1",
+                "Grove v0.1.0-alpha.16",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'ai-schedulers-kai'): (
+                "KAI-Scheduler v0.19.1",
                 "KAI-Scheduler v0.18.6",
-                "KAI-Scheduler v0.18.5",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'kserve'): ("KServe v0.21.0", "KServe v0.20.0"),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'k8s-scheduler'): (
+                "Kubernetes v1.37.3",
                 "Kubernetes v1.37.1",
-                "Kubernetes v1.37.0",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'volcano-upgrade'): (
+                "v1.8.2 → v1.16.1",
                 "v1.8.2 → v1.16.0",
-                "v1.8.2 → v1.15.1",
             ),
             ('Kubernetes-AI-Platform-Deep-Dive.md', 'gpu-operator'): (
+                "GPU Operator v26.7.3",
                 "GPU Operator v26.7.2",
-                "GPU Operator v26.7.1",
             ),
         }
         for (filename, component), (current, superseded) in expected.items():
@@ -1474,7 +1470,7 @@ class RenderDocLayoutTest(unittest.TestCase):
             "v0.20.1@5922dc7d1a4661d3fc43d60943f92a775c892bdc",
             "tag，但它没有对应的正式 GitHub Release",
             "不能仅按 tag 排序",
-            "不替代上表的正式 v0.18.6",
+            "不替代上表的正式 v0.19.1",
             "hierarchical gang floors",
             "同名 PodGroup 按 Kubernetes namespace 隔离",
             "releasing Pods 不再阻塞 required inter-pod anti-affinity",
@@ -1487,14 +1483,14 @@ class RenderDocLayoutTest(unittest.TestCase):
             encoding="utf-8"
         )
         for required_text in (
-            "v1.5.1@2093662a4d4e5fd318732935213dde08dc7be818",
+            "v1.7.0@1a96a04cc606e5f36c5a473f5127cf9b860679c2",
             "nixl==1.3.2",
             "EFA Installer `1.49.0`",
             "EFA Installer `1.50`",
             "libfabric `2.4.0amzn5.0`",
             "Lost connection with prefill instance",
             "空 HTTP 200/零 token",
-            "ModelExpress 独立稳定版 `v0.7.0",
+            "ModelExpress 独立稳定版 `v0.8.0",
             "/v1/classify",
             "/v1/pooling",
             "logprob_token_ids",
@@ -1544,10 +1540,10 @@ class RenderDocLayoutTest(unittest.TestCase):
             for doc in serve_docs.DOCS
             if Path(doc["src"]).name == "AI-Inference-Deep-Dive.md"
         )
-        self.assertIn("Dynamo v1.5.1", dynamo_doc["meta"])
-        self.assertIn("source@2093662", dynamo_doc["meta"])
+        self.assertIn("Dynamo v1.7.0", dynamo_doc["meta"])
+        self.assertIn("source@1a96a04", dynamo_doc["meta"])
         self.assertIn(
-            "2093662a4d4e5fd318732935213dde08dc7be818", dynamo_doc["footer"]
+            "1a96a04cc606e5f36c5a473f5127cf9b860679c2", dynamo_doc["footer"]
         )
         self.assertNotIn(
             "a49702e4432e7fa43cbc88175bddb31604340f19", dynamo_text
@@ -1632,12 +1628,12 @@ class RenderDocLayoutTest(unittest.TestCase):
             == "Kubernetes-AI-Platform-Deep-Dive.md"
         )
 
-        self.assertIn("KAI-Scheduler v0.18.6", ai_doc["meta"])
+        self.assertIn("KAI-Scheduler v0.19.1", ai_doc["meta"])
         self.assertIn("prerelease", ai_text)
-        self.assertIn("Kueue v0.20.2", ai_doc["meta"])
-        self.assertIn("Grove alpha.16", ai_doc["meta"])
-        self.assertIn("Volcano v1.16.0", ai_doc["meta"])
-        self.assertIn("v1.8.2 → v1.16.0", volcano_doc["meta"])
+        self.assertIn("Kueue v0.21.0", ai_doc["meta"])
+        self.assertIn("Grove v0.2.1-beta1", ai_doc["meta"])
+        self.assertIn("Volcano v1.16.1", ai_doc["meta"])
+        self.assertIn("v1.8.2 → v1.16.1", volcano_doc["meta"])
         for revision in (
             "1462fb7b4835970708717456e3aed85e697ec2eb",
             "f5258704d7ef5bda28f31ba51950cdea9adbe921",
@@ -1645,11 +1641,11 @@ class RenderDocLayoutTest(unittest.TestCase):
         ):
             self.assertIn(revision, volcano_text)
         self.assertIn(
-            "master@f5258704d7ef5bda28f31ba51950cdea9adbe921", ai_text
+            "master@ba3d305f797f13c1d880cb50f82d6fa46acf93f7", ai_text
         )
         self.assertIn(
             "https://github.com/volcano-sh/website/tree/"
-            "f5258704d7ef5bda28f31ba51950cdea9adbe921",
+            "ba3d305f797f13c1d880cb50f82d6fa46acf93f7",
             ai_text,
         )
         self.assertNotIn(
@@ -1674,9 +1670,9 @@ class RenderDocLayoutTest(unittest.TestCase):
         ):
             self.assertIn(required_text, volcano_text)
 
-        self.assertIn("KAI-Scheduler v0.18.6", native_text)
-        self.assertIn("Kueue v0.20.2", native_text)
-        self.assertIn("Volcano v1.16.0", native_text)
+        self.assertIn("KAI-Scheduler v0.19.1", native_text)
+        self.assertIn("Kueue v0.21.0", native_text)
+        self.assertIn("Volcano v1.16.1", native_text)
         self.assertIn("preemption delay", native_text)
         self.assertIn("DRADeviceCompatibilityGroups", native_text)
         self.assertIn("5922dc7d1a4661d3fc43d60943f92a775c892bdc", ai_text)
@@ -1896,14 +1892,14 @@ class RenderDocLayoutTest(unittest.TestCase):
             "60 秒 idle-read bound",
             "best-effort `kill()`",
             "`SandboxError` / `SandboxException`",
-            "不代表 Infra 2026.30 新增了控制面事务或原子创建语义",
+            "不代表 Runtime 2026.30 新增了控制面事务或原子创建语义",
             "IAM workload identity",
             "Secret.iamToken",
             "iam_token",
             "callback placeholder",
             "token name",
             "http2",
-            "具体客户端接口固定在 SDK `2.57.0` 正式 release",
+            "具体客户端接口固定在 SDK `2.67.1` 正式 release",
             "WarmPool status",
             "ServiceMonitor",
             "PodScheduled image",
@@ -1922,7 +1918,7 @@ class RenderDocLayoutTest(unittest.TestCase):
             "ConnectivityInClusterService",
             "FleetConfig.adopt_existing=True",
             "Runtime `2026.30` 是 lightweight tag",
-            "runtime/main@0bb1c43fa22e5187b80890b24be14711ff7db6bc",
+            "runtime/main@c26a7125d1ae6996a56f4d1441867d5e62a76227",
             "embed` 分发",
             "暂不属于稳定兼容范围",
             "Agent Sandbox v1.0.7",
@@ -2082,10 +2078,12 @@ class RenderDocLayoutTest(unittest.TestCase):
         markdown_text = Path(doc["src"]).read_text(encoding="utf-8")
 
         self.assertIn("KServe v0.21.0", doc["meta"])
-        self.assertIn("master@bb22cc4", doc["meta"])
-        self.assertIn("website@71c8b22", doc["meta"])
+        self.assertIn("master@6527334", doc["meta"])
+        self.assertIn("website@45b1dc9", doc["meta"])
         for revision in (
             "d1482554fc4f66dd41aee70e01f5174e24f265bd",
+            "6527334b73d142bfb30e49ccae81d22b12a33e29",
+            "45b1dc97ad8d6bd532a5842b0ed4cf8eaf85ad59",
             "bb22cc477a6bd317bb2c7e357a85efcab8c7462a",
             "71c8b22a05d6be72560b2cc326865930063cd0e8",
         ):
@@ -2150,26 +2148,28 @@ class RenderDocLayoutTest(unittest.TestCase):
         self.assertEqual(doc["title"], "Agent 协作与编排：Multica")
         self.assertEqual(
             doc["meta"],
-            "Multica v0.6.2 · source@7ab92d7 · main@7ab92d7 · 2026-10-20",
+            "Multica v0.13.0 · source@35b54a3 · main@d24fa0d（未发布） · 2026-12-02",
         )
         for summary_term in (
-            "Issue 四类 lifecycle",
+            "Issue lifecycle",
+            "relations/blockers",
             "Triage",
             "Task/runs",
             "Agent/Runtime",
-            "25 种 protocol family",
+            "protocol family",
             "Codex usage/thread",
             "Channel",
             "Desktop",
             "Squad",
             "Autopilot",
+            "Apps 限额",
             "无 Sandbox",
         ):
             with self.subTest(summary_term=summary_term):
                 self.assertIn(summary_term, doc["summary"])
         self.assertIn(
             "https://github.com/multica-ai/multica/tree/"
-            "7ab92d7622ecd81d179a8d83ae2dea74835a5069",
+            "35b54a3742bb51bdf5ffa688655367ec98044862",
             doc["footer"],
         )
         self.assertIn("https://multica.ai/docs", doc["footer"])
@@ -2185,7 +2185,7 @@ class RenderDocLayoutTest(unittest.TestCase):
 
         self.assertIn("Agent 协作与编排：Multica", html)
         self.assertIn('/Multica-Deep-Dive.html', html)
-        self.assertIn("Multica v0.6.2", html)
+        self.assertIn("Multica v0.13.0", html)
         self.assertIn("无 Sandbox", html)
 
     def test_multica_execution_and_security_contract_is_documented(self):
@@ -2200,8 +2200,8 @@ class RenderDocLayoutTest(unittest.TestCase):
             "v0.6.2",
             "7ab92d7622ecd81d179a8d83ae2dea74835a5069",
             "0854695681139a5b0dce03aaf3583752a65409ed",
-            "审校日期：2026-10-20",
-            "MULTICA_IMAGE_TAG=v0.6.2",
+            "审校日期：2026-12-02",
+            "MULTICA_IMAGE_TAG=v0.13.0",
             "没有强制的 Issue 状态转换图",
             "Task 完成不等于 Issue 完成",
             "Task 与目标 Runtime 固定绑定且不会自动迁移",
@@ -2315,7 +2315,7 @@ class RenderDocLayoutTest(unittest.TestCase):
         markdown_text = (Path(__file__).resolve().parent / "Multica-Deep-Dive.md").read_text(
             encoding="utf-8"
         )
-        stable_commit = "7ab92d7622ecd81d179a8d83ae2dea74835a5069"
+        stable_commit = "35b54a3742bb51bdf5ffa688655367ec98044862"
         product_image = (
             "https://raw.githubusercontent.com/multica-ai/multica/"
             f"{stable_commit}/apps/docs/public/images/docs/workspace-overview.webp"
@@ -2335,7 +2335,7 @@ class RenderDocLayoutTest(unittest.TestCase):
             markdown_text,
             r"https://raw\.githubusercontent\.com/multica-ai/multica/(?:main|master)/",
         )
-        self.assertIn("`v0.6.2` 是本轮审校采用的最新正式 release", markdown_text)
+        self.assertIn("`v0.13.0` 是本轮审校采用的最新正式 release", markdown_text)
         self.assertIn("未发布主线和 tag-only 证据不反推为稳定能力", markdown_text)
         self.assertNotIn("0dfaac266eed3b7ac710de33d8207e4f71cfb20b", markdown_text)
         self.assertNotIn("c7f259c70a60bff30011c403fada79ab382f608a", markdown_text)
@@ -2366,7 +2366,7 @@ class RenderDocLayoutTest(unittest.TestCase):
         self.assertIn("stateDiagram-v2", html)
         self.assertIn(
             "https://raw.githubusercontent.com/multica-ai/multica/"
-            "7ab92d7622ecd81d179a8d83ae2dea74835a5069/"
+            "35b54a3742bb51bdf5ffa688655367ec98044862/"
             "apps/docs/public/images/docs/workspace-overview.webp",
             html,
         )
@@ -2465,19 +2465,19 @@ class RenderDocLayoutTest(unittest.TestCase):
         )
         self.assertEqual(doc["href"], "/Kubernetes-AI-Platform-Deep-Dive.html")
         self.assertEqual(doc["title"], "Kubernetes AI 平台深度文档")
-        self.assertIn("v26.7.2", doc["meta"])
-        self.assertIn("5a9c8a8", doc["meta"])
+        self.assertIn("v26.7.3", doc["meta"])
+        self.assertIn("dd9e4347", doc["meta"])
         self.assertIn(
             "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/26.7/overview.html",
             doc["footer"],
         )
         self.assertIn(
             "https://github.com/NVIDIA/gpu-operator/tree/"
-            "5a9c8a8b3f5bac7fb06ad3c2a05771fceb8b4832",
+            "dd9e4347feefa8e46622c78b8bd799820710bf10",
             doc["footer"],
         )
         self.assertIn(
-            "https://github.com/NVIDIA/gpu-operator/releases/tag/v26.7.2",
+            "https://github.com/NVIDIA/gpu-operator/releases/tag/v26.7.3",
             doc["footer"],
         )
 
@@ -2493,7 +2493,7 @@ class RenderDocLayoutTest(unittest.TestCase):
 
         self.assertIn("Kubernetes AI 平台深度文档", html)
         self.assertIn('/Kubernetes-AI-Platform-Deep-Dive.html', html)
-        self.assertIn("GPU Operator v26.7.2", html)
+        self.assertIn("GPU Operator v26.7.3", html)
 
     def test_render_nvidia_gpu_operator_doc_includes_toc_and_mermaid(self):
         doc = next(
@@ -2549,14 +2549,14 @@ class RenderDocLayoutTest(unittest.TestCase):
         )
         self.assertEqual(doc["href"], "/Kubernetes-AI-Platform-Deep-Dive.html")
         self.assertEqual(doc["title"], "Kubernetes AI 平台深度文档")
-        self.assertIn("v1.37.1", doc["meta"])
-        self.assertIn("f78e722", doc["meta"])
+        self.assertIn("v1.37.3", doc["meta"])
+        self.assertIn("f81a9c5", doc["meta"])
         self.assertIn(
             "https://kubernetes.io/docs/concepts/scheduling-eviction/",
             doc["footer"],
         )
         self.assertIn(
-            "https://github.com/kubernetes/kubernetes/tree/f78e722310e50bcaca9276be22276d9e91d91308",
+            "https://github.com/kubernetes/kubernetes/tree/f81a9c5f95912fd97b7c8aa4966301aeae84a253",
             doc["footer"],
         )
 
@@ -2572,7 +2572,7 @@ class RenderDocLayoutTest(unittest.TestCase):
 
         self.assertIn("Kubernetes AI 平台深度文档", html)
         self.assertIn('/Kubernetes-AI-Platform-Deep-Dive.html', html)
-        self.assertIn("Kubernetes v1.37.1", html)
+        self.assertIn("Kubernetes v1.37.3", html)
         self.assertIn("v1.37 DRA 扩展", html)
         self.assertIn("Workload/PodGroup v1beta1", html)
 
