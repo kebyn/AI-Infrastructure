@@ -1,6 +1,6 @@
 # Kubernetes AI 平台深度文档
 
-> 审校日期：2026-10-20。沿用各组件固定证据，正式 Release、Alpha/Beta、RC、tag-only 与未发布主线快照分别记录；本次完成官方上游版本复核与增量同步。
+> 审校日期：2026-12-02。沿用各组件固定证据，正式 Release、Alpha/Beta、RC、tag-only 与未发布主线快照分别记录；本次完成官方上游版本复核与增量同步。
 
 ## 第1篇：版本演进 {#k8s-history}
 
@@ -8,11 +8,11 @@
 
 > **Kubernetes v1.24—v1.37、Gateway API、AI/Agent 平台、控制面性能、安全与运维的 Blog 历史审计**
 >
-> 本文基于 Kubernetes 官方 Blog 2022 年起（约 v1.24）至 2026-10-20 的年份归档、RSS、sitemap，以及对应的 Release 页面、文档、KEP 和 v1.37.1 源码整理。它关注跨 SIG 的平台能力，不替代本仓库的 [Kubernetes 原生调度器深度技术文档](Kubernetes-AI-Platform-Deep-Dive.md#k8s-scheduler) 或 [Kubernetes AI 调度器深度对比](Kubernetes-AI-Platform-Deep-Dive.md#ai-schedulers)。
+> 本文基于 Kubernetes 官方 Blog 2022 年起（约 v1.24）至 2026-10-20 的年份归档、RSS、sitemap，以及对应的 Release 页面、文档、KEP 和 v1.37.3 源码整理；版本基线与生态项目复核到 2026-12-02。它关注跨 SIG 的平台能力，不替代本仓库的 [Kubernetes 原生调度器深度技术文档](Kubernetes-AI-Platform-Deep-Dive.md#k8s-scheduler) 或 [Kubernetes AI 调度器深度对比](Kubernetes-AI-Platform-Deep-Dive.md#ai-schedulers)。
 >
-> 稳定版本基线：Kubernetes <code>v1.37.1@f78e722310e50bcaca9276be22276d9e91d91308</code>；v1.36 作为仍影响 v1.37 升级和生产落地的前置版本回溯；审校日期：2026-10-20。<code>v1.37.1</code> 是 annotated tag，正文以解引用后的 source commit 为准，不把 tag object 当作源码提交。
+> 稳定版本基线：Kubernetes <code>v1.37.3@f81a9c5f95912fd97b7c8aa4966301aeae84a253</code>；v1.36 作为仍影响 v1.37 升级和生产落地的前置版本回溯；审校日期：2026-12-02。<code>v1.37.3</code> 是 annotated tag，tag object 为 <code>97e53797606b3555558f6f5f64ca133d6fef5c4e</code>，正文以解引用后的 source commit 为准，不把 tag object 当作源码提交。v1.37.1 的 67 项 enhancement 与成熟度分析仍然适用，因为 patch release 不新增 feature gate。
 >
-> 预览线单独记录：Kubernetes <code>v1.38.0-alpha.2</code> 于 2026-10-07 发布，annotated tag object 为 <code>145a3b6e4355651b0fcb26ec74c680e7a4444469</code>，解引用后的 source commit 为 <code>f3a03cbd1d301c6f0123b0b79113316a497da874</code>；它只用于预览 API、feature gate 和升级预演，不替换 <code>v1.37.1</code> Stable 兼容基线。
+> 预览线单独记录：Kubernetes <code>v1.38.0-beta.0</code> 已进入 v1.38 预览周期，annotated tag object 为 <code>c84d7e9aecd06156f4f014dd6391d1349e19926b</code>，解引用后的 source commit 为 <code>1ca7499c9a5669c1f025dbe14f1da7dd9a0eb58a</code>；它只用于预览 API、feature gate 和升级预演，不替换 <code>v1.37.3</code> Stable 兼容基线。
 
 > **先给结论：** v1.37 的重要变化不是某一个孤立 API，而是把平台的“可管理单位”逐步从单个 Pod 推向 Workload、设备、资源拓扑、控制面状态和工作负载身份。Stable 能力已经可以进入常规生产基线；Beta 仍要逐集群验证默认 gate、组件版本和生态实现；Alpha 以及 Blog 中的生态项目只能作为试验或架构方向，不能自动写入稳定兼容承诺。
 
@@ -22,7 +22,7 @@
 
 #### 1.1.1 这篇综述读取了什么 {#k8s-history-1-1-这篇综述读取了什么}
 
-RSS 和年份归档是发现入口，不是版本合同。本文的时间窗口是 2022-01-01 至 2026-10-20 已发布的文章，重点选择以下四类：
+RSS 和年份归档是发现入口，不是版本合同。本文的 Blog 文章窗口是 2022-01-01 至 2026-10-20；版本基线与生态项目复核截止到 2026-12-02，两者分开记录，不把未审计的新 Blog 文章写成已覆盖。重点选择以下四类：
 
 | 类型 | 纳入方式 | 证据边界 |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ RSS 里还有大量社区 spotlight、项目维护和教程文章。它们可以
 
 纳入规则是：标题或正文明确对应 Kubernetes minor release，或者介绍 API、feature gate、组件行为、迁移、弃用、性能、安全和运维能力；Gateway API、etcd、AI Gateway、Inference Extension、Agent Sandbox、Headlamp 等直接影响 Kubernetes 平台组合的生态专题另列，不把它们冒充 Core。人物访谈、社区 spotlight、维护者故事、无实现的路线图和一般教程不进入特性正文，在 [附录 A.8 排除项](Kubernetes-AI-Platform-Deep-Dive.md#k8s-history-a-8-排除项与审计统计) 统计。
 
-表中“当前边界”均以 `v1.37.1@f78e722310e50bcaca9276be22276d9e91d91308` 为准；“仍稳定”指 Core API 或行为可作为 v1.37 兼容基线，不表示 CSI、CRI、CNI、DRA driver 或生态 controller 已自动支持。
+表中“当前边界”均以 `v1.37.3@f81a9c5f95912fd97b7c8aa4966301aeae84a253` 为准；v1.37.1 到 v1.37.3 是 patch-only 修复，不新增 feature gate，因此正文的 v1.37 成熟度分析继续有效。“仍稳定”指 Core API 或行为可作为 v1.37 兼容基线，不表示 CSI、CRI、CNI、DRA driver 或生态 controller 已自动支持。
 
 #### 1.2.2 v1.24（2022-05-03） {#k8s-history-v1-242022-05-03}
 
@@ -1352,7 +1352,7 @@ Memory QoS 可以减轻模型加载、tokenizer、KV cache 和 sidecar 争抢内
 #### 1.14.1 版本和对象盘点 {#k8s-history-11-1-版本和对象盘点}
 
 - [ ] 记录 control plane、kubelet、etcd、CRI、CNI、CSI、device plugin/DRA driver、metrics-server、Gateway controller 的精确版本和镜像 digest。
-- [ ] 固定 Kubernetes v1.37.1 source <code>f78e722310e50bcaca9276be22276d9e91d91308</code>，并阅读 [CHANGELOG-1.37](https://github.com/kubernetes/kubernetes/blob/f78e722310e50bcaca9276be22276d9e91d91308/CHANGELOG/CHANGELOG-1.37.md) 的 urgent upgrade notes。
+- [ ] 固定 Kubernetes v1.37.3 source <code>f81a9c5f95912fd97b7c8aa4966301aeae84a253</code>，并阅读 [CHANGELOG-1.37](https://github.com/kubernetes/kubernetes/blob/f81a9c5f95912fd97b7c8aa4966301aeae84a253/CHANGELOG/CHANGELOG-1.37.md) 的 urgent upgrade notes。
 - [ ] 盘点所有 <code>Workload</code>/<code>PodGroup</code> 的 API version；从 v1.36 升级前导出并清理不再 served 的 <code>scheduling.k8s.io/v1alpha2</code> 对象。
 - [ ] 盘点 HPA、外部/对象指标、metrics adapter、Gateway routes、Ingress annotations、StatefulSet strategies、DRA ResourceClaim/Template 和 CRD <code>.status.storedVersions</code>。
 - [ ] 记录现有 feature gate，不用“当前 API 能创建”推断“相关 controller/scheduler/kubelet 行为已启用”。
@@ -1451,18 +1451,18 @@ Memory QoS 可以减轻模型加载、tokenizer、KV cache 和 sidecar 争抢内
 
 | 项目 | 快照 |
 | --- | --- |
-| Kubernetes stable release | <code>v1.37.1</code> |
-| Annotated tag object | <code>d2b770f4c94636a992534a8d3156b6b2d8e82ac3</code> |
-| Tag 解引用后的 exact source commit | <code>f78e722310e50bcaca9276be22276d9e91d91308</code> |
-| Preview release | <code>v1.38.0-alpha.2</code>；tag object <code>145a3b6e4355651b0fcb26ec74c680e7a4444469</code>；source <code>f3a03cbd1d301c6f0123b0b79113316a497da874</code> |
+| Kubernetes stable release | <code>v1.37.3</code> |
+| Annotated tag object | <code>97e53797606b3555558f6f5f64ca133d6fef5c4e</code> |
+| Tag 解引用后的 exact source commit | <code>f81a9c5f95912fd97b7c8aa4966301aeae84a253</code> |
+| Preview release | <code>v1.38.0-beta.0</code>；tag object <code>c84d7e9aecd06156f4f014dd6391d1349e19926b</code>；source <code>1ca7499c9a5669c1f025dbe14f1da7dd9a0eb58a</code> |
 | v1.37 enhancement count | 67 |
 | Stable / Beta / Alpha / deprecation | 16 / 23 / 27 / 1 |
 | RSS feed | <https://kubernetes.io/feed.xml> |
-| 审校日期 | 2026-10-20 |
+| 审校日期 | 2026-12-02 |
 
-<code>v1.37.1</code> 的 tag object 和 source commit 是两个不同的 Git object。本文以及仓库渲染元数据使用 source commit；tag object 仅保留在本表作为 Git ref 复核信息。Blog 中的 Beta/Alpha、Working Group proposal、生态 CRD 和主线实现均不扩大 <code>v1.37.1</code> 的 Stable 兼容承诺。
+<code>v1.37.3</code> 的 tag object 和 source commit 是两个不同的 Git object。本文以及仓库渲染元数据使用 source commit；tag object 仅保留在本表作为 Git ref 复核信息。Blog 中的 Beta/Alpha、Working Group proposal、生态 CRD 和主线实现均不扩大 <code>v1.37.3</code> 的 Stable 兼容承诺。
 
-上表的 67 项 enhancement 与 16/23/27/1 成熟度计数是 v1.37.0 minor 的历史事实。`v1.37.1` 是 patch release：仅含构建工具链升级（Go 1.26.8）、1 个 Failing Test 修复与 4 个 Bug fix，其中两个与 DRA/调度相关——无 `spec.deviceSelector` 的 DeviceTaintRule 误匹配全部设备、ResourceClaim 请求计数溢出导致 kube-scheduler crash；不新增 feature gate，也不改变任何成熟度。
+上表的 67 项 enhancement 与 16/23/27/1 成熟度计数是 v1.37.0 minor 的历史事实。`v1.37.2` 与 `v1.37.3` 是 patch release：只收敛 bug 与构建/依赖修复，不新增 feature gate，也不改变任何成熟度；v1.37.0 minor 的能力边界继续由 v1.37.1 章节和 v1.37 exact source 解释。升级时仍需逐项阅读 CHANGELOG-1.37 的 urgent upgrade notes，不能因为 patch 号变化就跳过版本矩阵。
 
 #### 1.16.2 Kubernetes v1.37 官方文章 {#k8s-history-a-2-kubernetes-v1-37-官方文章}
 
@@ -1555,9 +1555,10 @@ Memory QoS 可以减轻模型加载、tokenizer、KV cache 和 sidecar 争抢内
 
 #### 1.16.6 v1.37 exact source and API references {#k8s-history-a-6-v1-37-exact-source-and-api-references}
 
-| 主题 | v1.37.1 exact source |
+| 主题 | exact source |
 | --- | --- |
-| Kubernetes v1.37.1 source | <https://github.com/kubernetes/kubernetes/tree/f78e722310e50bcaca9276be22276d9e91d91308> |
+| Kubernetes v1.37.3 source | <https://github.com/kubernetes/kubernetes/tree/f81a9c5f95912fd97b7c8aa4966301aeae84a253> |
+| Kubernetes v1.37.1 source（feature gate 与成熟度证据，patch 未改变） | <https://github.com/kubernetes/kubernetes/tree/f78e722310e50bcaca9276be22276d9e91d91308> |
 | Release notes | <https://github.com/kubernetes/kubernetes/blob/f78e722310e50bcaca9276be22276d9e91d91308/CHANGELOG/CHANGELOG-1.37.md> |
 | Feature gates and final defaults | <https://github.com/kubernetes/kubernetes/blob/f78e722310e50bcaca9276be22276d9e91d91308/pkg/features/kube_features.go> |
 | Workload/PodGroup v1beta1 types | <https://github.com/kubernetes/kubernetes/blob/f78e722310e50bcaca9276be22276d9e91d91308/staging/src/k8s.io/api/scheduling/v1beta1/types.go> |
@@ -1691,7 +1692,7 @@ Memory QoS 可以减轻模型加载、tokenizer、KV cache 和 sidecar 争抢内
 
 | 项目 | 自身版本/日期 | API group 或接口 | 与 Kubernetes Core 的关系 |
 | --- | --- | --- | --- |
-| Kubernetes | `v1.37.1@f78e722310e50bcaca9276be22276d9e91d91308`，2026-09-23 | `*.k8s.io` Core API、feature gates | 本文唯一的 Stable 兼容基线 |
+| Kubernetes | `v1.37.3@f81a9c5f95912fd97b7c8aa4966301aeae84a253`，2026-11-25 | `*.k8s.io` Core API、feature gates | 本文唯一的 Stable 兼容基线 |
 | etcd | `v3.7.0`，2026-07-08 Blog | etcd v3 gRPC `RangeStream` | 存储项目独立发布；是 v1.37 RangeStream 的外部依赖 |
 | Gateway API | v1.5 / v1.6（2026） | `gateway.networking.k8s.io/v1`、实验 `gateway.networking.x-k8s.io` | SIG Network 独立 release train；controller conformance 另审计 |
 | Ingress2Gateway | 1.0，2026-03-20 | CLI converter | 迁移工具，不是 apiserver API 或 controller |
@@ -1727,9 +1728,9 @@ Memory QoS 可以减轻模型加载、tokenizer、KV cache 和 sidecar 争抢内
 
 > **kube-scheduler 架构、Scheduling Framework、工作负载级调度与 AI 调度器对比**
 >
-> 基于 Kubernetes 官方 Scheduling、Preemption and Eviction 文档、调度配置参考与 v1.37.1 源码整理
+> 基于 Kubernetes 官方 Scheduling、Preemption and Eviction 文档、调度配置参考与 v1.37.1 源码整理（v1.37.3 为 patch-only，feature-gate 分析继续适用）
 >
-> 版本基线：Kubernetes `v1.37.1@f78e722310e50bcaca9276be22276d9e91d91308`；审校日期：2026-10-20。`v1.37.1` 为 annotated tag，正文使用解引用后的 source commit，不使用 tag object。AI 调度器对照同步至 Kueue `v0.20.2`、Grove `v0.1.0-alpha.16`、KAI-Scheduler `v0.18.6` 与 Volcano `v1.16.0`；Koordinator 版本本轮复核未变化。
+> 版本基线：Kubernetes `v1.37.3@f81a9c5f95912fd97b7c8aa4966301aeae84a253`；审校日期：2026-12-02。`v1.37.3` 为 annotated tag，正文使用解引用后的 source commit，不使用 tag object；v1.37.1 的调度器 feature-gate 分析继续适用，因为 patch 不新增 gate。AI 调度器对照同步至 Kueue `v0.21.0`、Grove `v0.2.1-beta1`、KAI-Scheduler `v0.19.1` 与 Volcano `v1.16.1`；Koordinator 稳定版本本轮复核未变化。
 
 ---
 
@@ -3104,9 +3105,9 @@ kubectl describe podgroup -n <namespace> <podgroup>
 
 | 项目 | 快照 |
 |------|------|
-| Kubernetes release | `v1.37.1` |
-| Annotated release tag object | `d2b770f4c94636a992534a8d3156b6b2d8e82ac3` |
-| Tag 解引用后的 source commit | `f78e722310e50bcaca9276be22276d9e91d91308` |
+| Kubernetes release | `v1.37.3`（feature gate 分析固定于 v1.37.1，patch 未改变） |
+| Annotated release tag object | `97e53797606b3555558f6f5f64ca133d6fef5c4e` |
+| Tag 解引用后的 source commit | `f81a9c5f95912fd97b7c8aa4966301aeae84a253` |
 | DRA | v1.34 GA；v1.35 起锁定为默认开启 |
 | GenericWorkload（含基础 Gang/组级抢占） | v1.37 Beta，默认关闭 |
 | TopologyAwareWorkloadScheduling | v1.36 Alpha，默认关闭 |
@@ -3114,9 +3115,9 @@ kubectl describe podgroup -n <namespace> <podgroup>
 | DRAWorkloadResourceClaims | v1.37 Beta，默认关闭 |
 | SchedulerPreQueueingHints | v1.37 Alpha，默认关闭 |
 | OpportunisticBatching | v1.35 Beta，v1.37.0 默认开启 |
-| 审校日期 | 2026-10-20 |
+| 审校日期 | 2026-12-02 |
 
-`v1.37.1` 是 annotated tag：tag object 为 `d2b770f4c94636a992534a8d3156b6b2d8e82ac3`，解引用后的源码 commit 为 `f78e722310e50bcaca9276be22276d9e91d91308`。本文页头和站点元数据使用后者；保留 tag object 仅用于复核 Git ref，不把它当作 source commit。
+`v1.37.3` 是 annotated tag：tag object 为 `97e53797606b3555558f6f5f64ca133d6fef5c4e`，解引用后的源码 commit 为 `f81a9c5f95912fd97b7c8aa4966301aeae84a253`。本文页头和站点元数据使用后者；tag object 仅用于复核 Git ref。下表的 feature gate 分析固定于 v1.37.1，因为 v1.37.2/1.37.3 是 patch-only，不新增 gate。
 
 v1.37.0 是新的 minor baseline：除 Workload/PodGroup v1beta1 与工作负载级 scheduler 路径外，还升级了 DRA metadata、ResourceHealth 和多个 allocator 扩展。`SchedulerPreQueueingHints` 曾在 release notes 中先宣布 Beta 默认开启，随后因发布前发现问题回退为 Alpha 默认关闭；本文以最终 tag 内 `defaultVersionedKubernetesFeatureGates` 为准。升级不能跳过 v1.36 `v1alpha2` 对象清理，也不能把默认关闭的 Beta/Alpha gate 当作稳定默认能力。
 
@@ -3188,7 +3189,7 @@ v1.37.0 是新的 minor baseline：除 Workload/PodGroup v1beta1 与工作负载
 >
 > 基于 NVIDIA GPU Operator 官方仓库与 26.7 官方文档整理：<https://github.com/NVIDIA/gpu-operator>
 >
-> 文档快照：GPU Operator `v26.7.2`，源码提交 `5a9c8a8b3f5bac7fb06ad3c2a05771fceb8b4832`（annotated tag 解引用；tag object `9ae64a28deb145182fc0def6f4ceb23fdd3aba79` 仅作类型证据），审校日期：2026-10-20
+> 文档快照：GPU Operator `v26.7.3`，源码提交 `dd9e4347feefa8e46622c78b8bd799820710bf10`（annotated tag 解引用；tag object `6f7f39537d8e7645e18ada95ed4d70b6dd56d849` 仅作类型证据），审校日期：2026-12-02
 
 ---
 
@@ -3276,6 +3277,19 @@ NRI 开启时，`NRI_MANAGEMENT_CDI_DEVICE_NAMESPACES` 默认只允许 Operator 
 | H100 MIG 升级注意 | 从 `595.91.07` 升到 `615.71.09` 且不重启/复位 GPU 时，后续 MIG 重新配置可能失败（`NVML ERROR_UNKNOWN`、Xid 119） | 官方建议升级驱动后先重启节点再改 MIG；无重启路径需按顺序：MIG `all-disabled` → 暂停 GPU operands → 升驱动 → `nvidia-smi -r` 复位 → 恢复 labels → 重新应用 MIG 配置 |
 | ComputeDomain | deprecated 的 `spec.numNodes` 改为可选，缺省 `0` | 依赖该字段的自动化可以去掉强制填写，但不要把缺省当作新语义 |
 | 修复 | 继承 v26.7.1 的 GFD/RBAC、driver readiness、CDI 和 Docker feature flag 修复；另修复 NVIDIADriver node selector label 变化后的 driver ownership、MPS 配置变化后的 daemon reload、事件 patch 权限、Arm64 OLM vGPU image index 和既有 `NVIDIADriver` 的可选字段校验 | 升级后回归：GFD RBAC、driver 重启后的 operand 顺序、节点 selector/ownership、MPS reload、事件更新、Arm64 OLM 和 CDI 特殊运行时 |
+
+#### 3.1.7 v26.7.3 DCGM 指标改名与 OpenShift 5.0 {#gpu-operator-1-7-v26-7-3-dcgm-指标改名与-openshift-5-0}
+
+`v26.7.3` 是 `v26.7.x` 的组件补丁 release，不改变 GPUCluster/ClusterPolicy 架构或 feature gate，但包含一项会破坏现有监控的指标改名：
+
+| 领域 | v26.7.3 行为 | 升级与兼容边界 |
+|------|--------------|----------------|
+| DCGM Exporter 指标 | DCGM Exporter 4.9.0 把默认指标改为 DCGM 4.7 字段名，11 个指标改变单位；例如 `DCGM_FI_DEV_GPU_UTIL`（百分比）变为 `DCGM_FI_DEV_GPU_UTIL_RATIO`（0–1），`DCGM_FI_DEV_FB_USED`（MiB）变为 `DCGM_FI_DEV_FB_USED_BYTES`（字节）；driver label 从 `DCGM_FI_DRIVER_VERSION` 改为 `DCGM_FI_SYSTEM_DRIVER_VERSION` | 升级前同步改 dashboard、recording rule、告警和查询；单位变化会让按旧阈值判断的告警失真，不能只做名称映射 |
+| 组件版本 | Container Toolkit `v1.20.2`、Device Plugin `v0.20.2`、DCGM Exporter `v4.7.0-4.9.0`、DCGM `4.7.0`、NFD `v0.20.1`、MIG Manager `v0.15.2`、GFD `v0.20.2`、vGPU Device Manager `v0.5.2`、KubeVirt GPU Device Plugin `v1.6.1`、Kata Sandbox Device Plugin `v0.0.7`、CC Manager `v0.4.5` | 按 release image list 重建 SBOM 和镜像 allowlist；Operator patch 号仍不等于所有 Operand 的版本 |
+| 平台 | 新增 OpenShift Container Platform 5.0 支持；RHCOS 10 新装需显式指定 driver repository/image/version，RHCOS 9 升级可不指定 | 新装与升级路径的前置条件不同，不能复用同一份 ClusterPolicy |
+| CDI 校验 | CDI 开启时，device plugin 的 `DEVICE_LIST_STRATEGY` 必须包含 `cdi-annotations` 或 `cdi-cri`，否则 ClusterPolicy reconcile 直接报错 | 这是更早的错误暴露；升级前检查自定义 device plugin 配置，避免节点级启动失败 |
+| 监控兼容 | Operator 的 OpenShift GPU monitoring rules 同时支持旧/新指标名，记录的 `accelerator_*` 指标名、值和单位保留 | 自建 Prometheus 规则不在 Operator 管理范围内，仍要自行迁移 |
+| 修复/已知问题 | 修复从 v26.3.x 升级删除 driver DaemonSet、host BusyBox 误用、GDS `kernelModuleType: auto` 校验、RHEL repoConfig 挂载、CDI annotation 传递、operand 在 kernel module 初始化前启动、DCGM Exporter 启动探测；已知 DRA/vfio-pci 需 Driver Manager `v0.13.0`，升级它会触发节点驱动升级并可能驱逐 GPU workload | 若要启用 DRA 或 vfio-pci，先在维护窗口显式覆盖 Driver Manager；不要在业务高峰只改版本号 |
 
 ---
 
@@ -4776,7 +4790,7 @@ kubectl logs -n gpu-operator -l app=nvidia-mig-manager \
 >
 > 基于 HAMi 官方仓库与官网文档整理：<https://github.com/Project-HAMi/HAMi>
 >
-> 稳定版本基线：`v2.10.0@4707fb02c91c545bc7343ce26dba4c32919f9a3e`，审校日期：2026-10-20。主线中的后续实现不作为 v2.10.0 的稳定能力；本轮复核稳定 Release 未变化。
+> 稳定版本基线：`v2.11.1@1204f6fcfcc76bd6c4a5940035ab3f78877b1877`，审校日期：2026-12-02。v2.11.0 是功能 Release，v2.11.1 只回补 Hygon resourceName 兼容与 HAMi-core 的 vLLM CI 可用性；主线中的后续实现不作为 v2.11.1 的稳定能力。
 
 ---
 
@@ -5510,13 +5524,25 @@ Kubernetes Dynamic Resource Allocation 在 v1.34 进入 GA。DRA 提供 `Resourc
 
 v2.10.0 同时补充 Biren GPU、AMD Mi300x vGPU、Ascend 910C `vir05_1c_16g`/`vir10_3c_32g` 模板、Vastai 等设备支持，并改进 vNPU compatibility mode。设备支持是厂商后端能力，不等于所有型号共享相同的显存/算力隔离或 DRA 语义；落地必须以对应 device plugin、driver 和 release matrix 为准。
 
+#### 4.8.7 v2.11.1 调度、设备与监控增量 {#hami-8-7-v2-11-1-调度设备与监控增量}
+
+`v2.11.1` 以 v2.11.0 功能 Release 为基线，patch 只回补 Hygon resourceName 兼容和 HAMi-core 的 vLLM CI 可用性。v2.11.0 的主要稳定增量：
+
+| 领域 | v2.11.x 行为 | 生产边界 |
+|------|--------------|----------|
+| 整卡与监控 | 整卡分配不再挂载 HAMi-core，指标直接由 NVML 导出 | 整卡与 vGPU 的监控路径不同；不能假设所有指标都经过 HAMi-core |
+| Flexible-MIG | 动态 MIG 设备支持 CDI、MIG placement scoring 与 backtracking、per-pod MIG profile preference，并按实际用量监控 | 这些能力依赖 MIG Manager/device plugin/CDI 组合；升级前重放 MIG 创建、回退和回收 |
+| 调度 | NUMA refit、preferred nodeAffinity 评分、native sidecar 容器 GPU 记账 | sidecar 资源会计入调度，但不等同于主容器配额；需重放 sidecar + init 组合 |
+| 设备 | 完整 AMD 支持、Ascend 950、libvnpu 性能优化、Hygon resourceName 兼容 | 厂商后端能力不统一；必须按对应 plugin、driver 和型号验证 |
+| 自动扩缩 | Cluster Autoscaler extender 不再阻塞没有 HAMi 资源的 Pod 扩容 | 混合集群中要验证普通 Pod 与 HAMi Pod 的扩容顺序和节点回收 |
+
 ---
 
 ### 4.9 异构设备支持 {#hami-异构设备支持}
 
 #### 4.9.1 官方支持矩阵 {#hami-9-1-官方支持矩阵}
 
-HAMi 官网 v2.10.0 支持矩阵列出的设备包括：
+HAMi v2.11.x 支持矩阵（以官网当前页面为准）列出的设备包括：
 
 | 类型 | 厂商 | 型号 | 显存隔离 | 算力隔离 | 多卡支持 |
 |------|------|------|----------|----------|----------|
@@ -5639,7 +5665,7 @@ kubectl get pods -n kube-system
 
 | 配置 | 默认 | 说明 |
 |------|------|------|
-| `global.imageTag` | `v2.10.0` | chart 默认镜像 tag |
+| `global.imageTag` | `v2.11.1` | chart 默认镜像 tag |
 | `schedulerName` | `hami-scheduler` | Webhook 改写的 schedulerName |
 | `scheduler.defaultSchedulerPolicy.nodeSchedulerPolicy` | `binpack` | 默认节点策略 |
 | `scheduler.defaultSchedulerPolicy.gpuSchedulerPolicy` | `spread` | 默认 GPU 策略 |
@@ -5895,7 +5921,8 @@ curl http://<scheduler-ip>:31993/metrics
 | 主题 | 链接 |
 |------|------|
 | GitHub 仓库 | <https://github.com/Project-HAMi/HAMi> |
-| v2.10.0 源码快照 | <https://github.com/Project-HAMi/HAMi/tree/4707fb02c91c545bc7343ce26dba4c32919f9a3e> |
+| v2.11.1 源码快照 | <https://github.com/Project-HAMi/HAMi/tree/1204f6fcfcc76bd6c4a5940035ab3f78877b1877> |
+| v2.10.0 源码快照（历史基线） | <https://github.com/Project-HAMi/HAMi/tree/4707fb02c91c545bc7343ce26dba4c32919f9a3e> |
 | 官网文档 | <https://project-hami.io/docs> |
 | HAMi 是什么 | <https://project-hami.io/docs/> |
 | 架构 | <https://project-hami.io/docs/core-concepts/architecture> |
@@ -5918,7 +5945,7 @@ curl http://<scheduler-ip>:31993/metrics
 >
 > 基于五个项目的官方仓库、官方文档和 CNCF 资料整理
 >
-> 稳定版本基线：Koordinator `v1.8.0@989ca85`（本轮复核未变化）、Kueue `v0.20.2@296ec3db567abbe36b65a63695710e3d3f3d0bdb`、Grove `v0.1.0-alpha.16@e33b8353e66dd6ed86fd4913660f88f8dbd17955`、KAI-Scheduler `v0.18.6@279f61c6d55b20bd47a43f2560c1b4f646a55547`、Volcano `v1.16.0@41f27d567fb5bdaf2cab01e1caaf48f7e266eefb`；审校日期：2026-10-20。未发布辅助快照为 Koordinator `main@618b581b32668e317b0d18523d46cf9f55b549d8`。Volcano 官网证据固定到 `master@f5258704d7ef5bda28f31ba51950cdea9adbe921`；v1.16.0 的 chart/OCI 发布物仍应在部署前按 release 固定 digest。主线快照只作证据，不扩大稳定版本承诺。
+> 稳定版本基线：Koordinator `v1.8.0@989ca85`（本轮复核稳定 Release 未变化）、Kueue `v0.21.0@4a96ab96c2a68a43d735d70bf75d2d7f38f47b17`（tag object `c57878f971d7de7061118da03ca23fb468b5a4a6`）、Grove `v0.2.1-beta1@c9b6835baa9d64bbbb2657dfd86ad54d83e506d1`、KAI-Scheduler `v0.19.1@45ceacdcfa38206ef0bacdb90381efac5deed337`、Volcano `v1.16.1@a2543678633b4e30fda413f8ad386fc34e10f8ae`（tag object `8295f9e7a37a3d713ef6b3c25b4a0a069dbf44dd`）；审校日期：2026-12-02。未发布辅助快照为 Koordinator `main@e6ad866fdec4bd6f4375714ac5be8eaef89ba56a`。Volcano 官网证据固定到 `master@ba3d305f797f13c1d880cb50f82d6fa46acf93f7`；v1.16.1 的 chart/OCI 发布物仍应在部署前按 release 固定 digest。主线快照只作证据，不扩大稳定版本承诺。
 
 ---
 
@@ -6436,11 +6463,11 @@ LWS 限制修复的是明确的 quota bypass：旧行为允许已 admitted 的 L
 | `kueuectl` | 修复 delete workload 路径 | 自动化需验证 namespace、名称、错误码和重复删除行为；不要把 CLI 修复写成 controller API 的新兼容保证 |
 | minor 前置 | 官方 release 明确要求先阅读并执行 v0.20.0 的升级说明 | 先检查 fair-share anchor、LWS immutable group size、metrics selector、RayService gate、DRA Alpha 等 v0.20.0 变化，再滚动到 v0.20.1 |
 
-因此 v0.20.1 曾是本轮前的稳定 Kueue 基线；旧 v0.19.x 和 v0.20.1 章节仍用于解释历史迁移和记账变化，不能与当前 v0.20.2 的结果直接拼接。
+因此 v0.20.1 曾是上一轮的稳定 Kueue 基线；旧 v0.19.x 和 v0.20.1 章节仍用于解释历史迁移和记账变化，不能与当前 v0.21.0 的结果直接拼接。
 
 #### 5.3.19 v0.20.2 KueueViz、DRA 与校验修复 {#ai-schedulers-4-19-v0-20-2-kueueviz-dra-与校验修复}
 
-`v0.20.2@296ec3db567abbe36b65a63695710e3d3f3d0bdb` 是本轮审校确认的最新正式 patch source；它是 annotated tag，tag object 为 `b0fbbfe44ff20ee7f74cc0485c1a6812fe999a93`。当前稳定基线因此切换为 v0.20.2；v0.20.1 只保留为上一 patch 的迁移证据。
+`v0.20.2@296ec3db567abbe36b65a63695710e3d3f3d0bdb` 是上一轮审校确认的正式 patch source；它是 annotated tag，tag object 为 `b0fbbfe44ff20ee7f74cc0485c1a6812fe999a93`。当前稳定基线已切换到 v0.21.0；v0.20.2 只保留为上一 patch 的迁移证据，v0.20.9 是 v0.20 维护线的后续 patch。
 
 | 区域 | v0.20.2 行为 | 升级与验证边界 |
 |------|---------------|----------------|
@@ -6452,6 +6479,22 @@ LWS 限制修复的是明确的 quota bypass：旧行为允许已 admitted 的 L
 | TAS 与 WebSocket/RBAC | 修复 TAS、KueueViz 状态/空页面/关闭以及 websocket 权限路径；同时覆盖 workload validation | 拓扑准入仍由 TAS 配置和底层 scheduler/DRA 共同决定；不能把 patch 修复写成新的拓扑兼容承诺 |
 
 升级顺序应是先备份 CRD、ClusterQueue、LocalQueue 和 Workload，再在 canary namespace 验证 KueueViz、DRA 记账、Fair Sharing、JobSet/LeaderWorkerSet、TAS 与 PodIntegration gate，最后滚动 controller/webhook。v0.20.2 仍继承 v0.20.0 的 minor migration 和 feature-gate 前置，不是跨 minor 的无条件替换。
+
+#### 5.3.20 v0.21.0 v1beta1 移除与 DRA/FairSharing 默认值 {#ai-schedulers-4-20-v0-21-0-v1beta1-移除与-dra-fairsharing-默认值}
+
+`v0.21.0@4a96ab96c2a68a43d735d70bf75d2d7f38f47b17` 是 annotated tag（tag object `c57878f971d7de7061118da03ca23fb468b5a4a6`），也是当前稳定基线。它包含必须前置处理的 API 和默认值变化：
+
+| 区域 | v0.21.0 行为 | 升级与验证边界 |
+|------|--------------|----------------|
+| CRD/API | 从 Kueue CRD 移除 `v1beta1`，同时移除 `kueue`、`config`、`visibility` 的 v1beta1 Go 包 | 升级前运行 `hack/migrate-to-v1beta2.sh`，并从 CRD 的 `status.storedVersions` 删除 `v1beta1`，否则 CRD 更新会被拒绝；Go 代码必须迁到 v1beta2 |
+| AdmissionCheck | `WorkloadValidateUniquePodSetUpdates`（Beta，默认开启）拒绝同一 PodSet 的多个 `podSetUpdates`；否则 TAS 可能把 Pod 放到不匹配 taint 的节点 | 外部 AdmissionCheck controller 必须写一条合并后的 entry，或临时关闭该 gate；不要保留会写多条 entry 的 controller |
+| DRA | `KueueDRAIntegrationPrioritizedList`、consumable-capacity quota 升为 Beta；重复的 counter/capacity source 会在启动时被拒绝；禁用 `KueueDRAIntegration` 时必须同时禁用依赖 gate | 升级前删除 `deviceClassMappings` 中同 driver+name 的重复 source，并核对 CEL selector 与 quota；配置错误会让 controller-manager 直接启动失败 |
+| Fair Sharing | 新增 Beta `FairSharingPreemptWithinClusterQueueFallback`（默认开启），在最终目标校验失败时只重试本 ClusterQueue 内可抢占的 Workload | 若关闭 `FairSharingVerifyFinalTargets`，必须同时关闭该 fallback，否则启动失败；升级后重放跨队列抢占与 victim 选择 |
+| Dynamic Quota / MultiKueue | 新增 `MultiKueueCapacityProviderConfig` 与 capacity provider；`MultiKueueConfig.spec.quotaManagement` 弃用；移除 `MultiKueueManagerQuotaAutomation` gate、condition 和 metric | 使用旧 quota automation 的集群先移除 gate，再启用 `DynamicQuotaOrchestration` 与 `DQOMultiKueueCapacityProvider` 并创建对应资源 |
+| ConcurrentAdmission | 省略 `spec.concurrentAdmissionPolicy.migration.mode` 时默认 `TryPreferredFlavors`；Go 字段改为指针 | 下游 Go 代码需处理 nil；既有 ClusterQueue 的迁移模式会改变，需在 staging 验证准入顺序 |
+| CLI/Helm | `kueuectl create clusterqueue` 拒绝只出现在 borrowing/lending limit 中的拼错 flavor；Helm 增加 `managerConfig.structuredOverrides` | 自动化需补零 `--nominal-quota`；structuredOverrides 与完整配置的优先级要写入部署清单 |
+
+升级顺序：先完成 v0.19/v0.20 的 minor migration，再执行 v1beta1→v1beta2 迁移，修正 AdmissionCheck、DRA 重复 source 和 MultiKueue quota 配置，最后滚动 controller/webhook。v0.21.0 不是可直接替换 v0.20.2 的 patch。
 
 ---
 
@@ -6624,15 +6667,22 @@ PodGang epoch migration、KAI backend 与 operator/CRD 必须按同一 alpha.12 
 
 #### 5.4.12 v0.1.0-alpha.16 Kueue prebuilt workload backend {#ai-schedulers-5-12-v0-1-0-alpha-16-kueue-prebuilt-workload-backend}
 
-`v0.1.0-alpha.16@e33b8353e66dd6ed86fd4913660f88f8dbd17955` 是本轮确认的最新 Grove Alpha source；该版本为 lightweight tag，tag 直接指向上述 source commit。官方 release 说明新增 Kueue prebuilt workload backend，但 alpha 级 API 和 scheduler backend 的职责边界不变。
+`v0.1.0-alpha.16@e33b8353e66dd6ed86fd4913660f88f8dbd17955` 是上一轮确认的 Grove Alpha source；该版本为 lightweight tag，tag 直接指向上述 source commit。官方 release 说明新增 Kueue prebuilt workload backend，但 alpha 级 API 和 scheduler backend 的职责边界不变。
 
 | 区域 | alpha.16 行为 | 升级与验证边界 |
 |------|----------------|----------------|
-| Kueue backend | Grove 可以使用预构建的 Kueue Workload backend，把 PodCliqueSet/PodGang 的准入意图接入 Kueue Workload，而不要求平台先为每类 workload 自行实现 backend | 先确认 Kueue v0.20.2 的 Workload/PodSet、owner 和 queue 配置，再验证 suspend/admit/unsuspend、扩缩和回收；backend 只负责接入，不替代 Kueue quota 或最终 scheduler |
+| Kueue backend | Grove 可以使用预构建的 Kueue Workload backend，把 PodCliqueSet/PodGang 的准入意图接入 Kueue Workload，而不要求平台先为每类 workload 自行实现 backend | 先确认 Kueue v0.21.0 的 Workload/PodSet、owner 和 queue 配置，再验证 suspend/admit/unsuspend、扩缩和回收；backend 只负责接入，不替代 Kueue quota 或最终 scheduler |
 | queue labels | alpha.16 改变 queue label 的要求，并增加 reject queue label 相关处理 | 升级前检查既有 PodCliqueSet、PodGang 和生成 Pod 的 label；在 admission reject、queue 不存在、queue 迁移和 controller restart 场景下验证，避免旧 label 让 workload 静默进入错误队列 |
 | scheduler profile | 保留 scheduler profile 配置，不应因切换 Kueue prebuilt workload backend 丢失 `default-scheduler`、`kai-scheduler`、`volcano` 等 profile | 对每个 backend 读取生成 Pod 的 `schedulerName` 和 PodGang 状态；不要用 backend 可用误判最终绑定已经完成 |
 
 升级前导出 Grove CRD、PodCliqueSet、PodCliqueScalingGroup、PodGang/PodGangMap 和相关 queue labels，先在 staging 进行 Kueue admission、scale-out/scale-in、reject queue、profile 保留与回滚验证。alpha.16 仍不是 GA，Kueue backend 的新路径不能扩大 Grove 或 Kueue 的稳定兼容承诺。
+
+#### 5.4.13 v0.2.1-beta1 版本边界 {#ai-schedulers-5-13-v0-2-1-beta1-版本边界}
+
+`v0.2.1-beta1@c9b6835baa9d64bbbb2657dfd86ad54d83e506d1` 是 lightweight tag，属于 Grove `v0.2.x` Beta/Alpha 通道，不是稳定 GA。公开 release 说明只有一个依赖与 operator base image 的常规更新；Grove 的 CRD/API 仍按 Beta/Alpha 处理：
+
+- Dynamo v1.7.0 依赖 Grove `v0.2.0-beta1` 或更新版本，并要求 `grove.io/v1beta1` storage 与 conversion webhook；Grove `v0.2.1-beta1` 可作为该组合的 patch 级候选，但不能把它写成独立 GA。
+- 升级前仍需验证 `PodCliqueSet`/`PodGang` admission、Kueue backend、queue label、scheduler profile 与 conversion webhook 连通性；beta 版本不提供 GA 兼容承诺。
 
 ---
 
@@ -6854,13 +6904,27 @@ v0.17.0 同时修复 operator 全集群缓存导致的内存增长、DRA device 
 
 #### 5.5.17 v0.20.1 tag-only 边界 {#ai-schedulers-6-17-v0-20-1-tag-only-边界}
 
-截至本轮审校，仓库已有 `v0.20.1@5922dc7d1a4661d3fc43d60943f92a775c892bdc` tag，但它没有对应的正式 GitHub Release；按本文“最新非 draft、非 prerelease Release”规则，正文稳定基线使用正式 release `v0.18.6@279f61c6d55b20bd47a43f2560c1b4f646a55547`。不能仅按 tag 排序把 v0.19-v0.20 的 CRD、Chart 或 scheduler 行为纳入兼容承诺。
+截至本轮审校，仓库仍有 `v0.20.1@5922dc7d1a4661d3fc43d60943f92a775c892bdc` tag，但它没有对应的正式 GitHub Release；按本文“最新非 draft、非 prerelease Release”规则，正文稳定基线使用正式 release `v0.19.1@45ceacdcfa38206ef0bacdb90381efac5deed337`。不能仅按 tag 排序把 v0.20 的 CRD、Chart 或 scheduler 行为纳入兼容承诺。
 
-历史上 GitHub “latest” 也曾指向旧维护分支 `v0.16.9@724da8388358b7673495a935948ea0a67a86140b`；这同样说明 release channel、维护分支与 tag 序列必须分开审计。需要评估 v0.20.1 时，应等价地把它作为 tag-only 测试快照，独立检查 migration、CRD、镜像与 Helm chart，而不是覆盖本文的 v0.18.6 Release 基线。
+历史上 GitHub “latest” 也曾指向旧维护分支 `v0.16.9@724da8388358b7673495a935948ea0a67a86140b`；v0.16.19、v0.18.9 等维护线 patch 同样不是当前主线。需要评估 v0.20.1 时，应把它作为 tag-only 测试快照，独立检查 migration、CRD、镜像与 Helm chart，而不是覆盖 v0.19.1 的 Release 基线。
 
-#### 5.5.18 v0.18.6 节点排序、拓扑域与 BindRequest 重试 {#ai-schedulers-6-18-v0-18-6-节点排序拓扑域与-bindrequest重试}
+#### 5.5.18 v0.19.1 调度、分片与运维增量 {#ai-schedulers-6-18-v0-19-1-调度分片与运维增量}
 
-`v0.18.6@279f61c6d55b20bd47a43f2560c1b4f646a55547` 是本轮确认的最新正式 release source；该版本为 lightweight tag，tag 直接指向上述 commit。它不是 v0.20.1 tag-only 快照的替代说明，而是当前正式 release 线的稳定 patch。
+`v0.19.1@45ceacdcfa38206ef0bacdb90381efac5deed337` 是 lightweight tag，继承 v0.19.0 的 minor 变化，并增加一组调度与运维修复：
+
+| 区域 | v0.19.x 行为 | 升级与验证边界 |
+|------|--------------|----------------|
+| GPU fraction | NvFraction 模式支持 `gpu-memory.limit` 与 `gpu-fraction.limit`；gpu-fractioning chart 依赖改为 `~0.1.0` 范围并在构建时解析 | 分数配额和 chart 依赖会影响实际分配；必须固定 release asset 中的 subcharts 版本与镜像 digest |
+| 拓扑与 NUMA | Model Memory Manager 支持 NUMA groups，导出 pod-level observed memory ownership；replacement subgroup 保持 required topology domain | 需要节点拓扑标签、NRI/GPU Operator 和 DRA 组合验证；NUMA 结果依赖运行时发现，不是静态配置 |
+| 调度/回收 | 支持对 kubelet 延迟的 in-place resize 做 opt-in preempt/reclaim；容忍 unschedulable taint 的 Pod 可在 cordon 节点调度；跳过 per-worker score map | 这些是行为开关变化；in-place resize 与抢占会改变资源画像，需在维护窗口验证 |
+| 可观测性 | 用 Workload label 和 events counter 替代 pod-group eviction metrics；ServiceMonitor 可配置，启用时不再设置 `prometheus.io/scrape=true` | 旧告警/面板需迁移；ServiceMonitor 与注解抓取不要同时启用 |
+| API/Helm | 从独立 `kai-scheduler/api` 模块消费 CRD 与公开 API；chart OCI tag 去掉 `v` 前缀 | GitOps 引用、CRD 同步和 semver 范围要一起更新；不要把 OCI tag 变化当作调度语义变化 |
+
+升级前按 v0.19 migration guide 检查 CRD、Helm values、gpu-fractioning 依赖、ServiceMonitor 和 scheduler/binder 配置，再用 Kueue/Grove 生成的 workload 重放 gang、reclaim、preempt、in-place resize 和拓扑场景。
+
+#### 5.5.19 v0.18.6 历史补丁边界 {#ai-schedulers-6-19-v0-18-6-历史补丁边界}
+
+`v0.18.6@279f61c6d55b20bd47a43f2560c1b4f646a55547` 是上一轮确认的正式 release source；该版本为 lightweight tag，tag 直接指向上述 commit。它不是 v0.20.1 tag-only 快照或 v0.19.1 的替代说明，而是上一正式 release 线的稳定 patch。
 
 | 区域 | v0.18.6 行为 | 升级与验证边界 |
 |------|---------------|----------------|
@@ -7001,7 +7065,7 @@ spec:
 
 #### 5.6.9 安装、升级与兼容性事实 {#ai-schedulers-7-9-安装-升级与兼容性事实}
 
-本章负责 Volcano 架构与当前能力；`v1.8.2 → v1.16.0` 的 chart/manifest、Queue 迁移、Webhook、Agent、GHSA-j38h-7pfq-cxmw、安全与调度补丁、故障处置及验收集中到[Volcano 升级篇](#volcano-upgrade)。正式稳定基线提升为 v1.16.0；更早的 v1.15.3 只作为上一 patch 的迁移证据，prerelease 不计入稳定承诺。
+本章负责 Volcano 架构与当前能力；`v1.8.2 → v1.16.1` 的 chart/manifest、Queue 迁移、Webhook、Agent、GHSA-j38h-7pfq-cxmw、安全与调度补丁、故障处置及验收集中到[Volcano 升级篇](#volcano-upgrade)。正式稳定基线提升为 v1.16.1；更早的 v1.15.3 只作为上一 patch 的迁移证据，prerelease 不计入稳定承诺。
 
 #### 5.6.10 v1.15.3 稳定 patch 增量 {#ai-schedulers-7-10-v1-15-3-稳定-patch-增量}
 
@@ -7017,7 +7081,7 @@ spec:
 
 #### 5.6.11 v1.16.0 NamespaceQueue、fairshare 与 HyperNode {#ai-schedulers-7-11-v1-16-0-namespacequeue-fairshare与hypernode}
 
-`v1.16.0@41f27d567fb5bdaf2cab01e1caaf48f7e266eefb` 是本轮确认的最新正式 Volcano source；它是 annotated tag，tag object 为 `b4ad252f3fd42c766d11d204e97622cddbbe4bd5`。v1.15.3 仍是上一 patch 的历史基线，不能把本节的新增能力倒写到 v1.15.x。
+`v1.16.0@41f27d567fb5bdaf2cab01e1caaf48f7e266eefb` 是上一轮确认的正式 Volcano source；它是 annotated tag，tag object 为 `b4ad252f3fd42c766d11d204e97622cddbbe4bd5`。当前稳定基线已提升为 v1.16.1；v1.15.3 是更早的 patch 历史基线，不能把本节的新增能力倒写到 v1.15.x。
 
 | 区域 | v1.16.0 行为 | 升级与验证边界 |
 |------|---------------|----------------|
@@ -7029,7 +7093,21 @@ spec:
 
 v1.16.0 的新插件和 gate 均不能默认视为已启用的稳定行为。升级前导出 scheduler config、Queue、NamespaceQueue/HyperNode（如有）、PodGroup 和 quota 状态；在 staging 分别验证默认关闭路径与显式开启路径，再执行 v1.15.3 的 DRA overflow、PodGroup annotation、snapshot、GHSA、reclaim/preempt 和 terminating PodGroup 回归。
 
-#### 5.6.12 优势与限制 {#ai-schedulers-7-12-优势与限制}
+#### 5.6.12 v1.16.1 调度正确性与安全修复 {#ai-schedulers-7-12-v1-16-1-调度正确性与安全修复}
+
+`v1.16.1@a2543678633b4e30fda413f8ad386fc34e10f8ae` 是 annotated tag（tag object `8295f9e7a37a3d713ef6b3c25b4a0a069dbf44dd`），也是当前稳定基线。它继承 v1.16.0 的 API、Queue 和 feature-gate 模型，修复以下调度正确性问题：
+
+| 区域 | v1.16.1 行为 | 升级与验证边界 |
+|------|---------------|----------------|
+| PodGroup/Gang | 修复 `minSubGroups > 0` 且 subgroup policy 使用 labelSelector 但无 `matchLabelKeys` 的调度；DRA-only Pod 在 gang 就绪前不会单独绑定 | 重放多 subgroup、labelSelector、DRA ResourceClaim 和部分就绪场景；不能把修复当作新的 gang API |
+| 抢占/回收 | gangpreempt/gangreclaim 在 victim 选择时执行 PDB 检查；修复 DRF 在 gang eviction 模拟中二次回滚的 panic；eviction 回滚后恢复运行 Pod 的节点信息；predicate 出现不可解失败时排除该节点 | 用 PDB、minAvailable、回滚和节点不可调度组合做回归；PDB 检查会减少可选 victim，可能降低抢占成功率 |
+| 调度缓存/事件 | 相同失败在多个周期内复用 PodGroup condition/event，避免不必要更新；predicate 失败记录减少锁竞争，日志从 V(3) 降到 V(5) | 依赖事件频率的告警/自动化需重新校准；日志级别变化影响排障脚本 |
+| 监控 | Queue Metrics dashboard 显示每个队列的 memory capacity/real capacity，Running GPU 面板跟随选中队列 | 旧 dashboard JSON 需更新；指标名和标签仍需按 release 核对 |
+| Helm/安全 | Webhook 升级时复用有效证书，避免不必要的 CA 轮换导致 x509 错误；新增 `custom.admission_root_queue_protection_enable`，root queue 保护默认仍开启 | 升级前备份 webhook 证书与 CA；root queue 保护关闭会扩大越权风险，只在明确评估后使用 |
+
+升级动作：先按 v1.16.0 的 Queue/Webhook/CRD 前置完成迁移，再滚动 v1.16.1；重点验证 gang 部分就绪、PDB 抢占、eviction 回滚、DRA-only Pod、webhook 证书和 dashboard。patch release 不改变 v1.16.0 的 chart/OCI 固定要求。
+
+#### 5.6.13 优势与限制 {#ai-schedulers-7-12-优势与限制}
 
 **优势：** 完整批处理系统、成熟 Gang/Queue/DRF 插件、HPC/大数据生态广、Job 生命周期和拓扑能力丰富。
 
@@ -7160,18 +7238,18 @@ Workload API / PodSets
 | 项目 | Release | 提交 |
 |------|---------|------|
 | Koordinator | `v1.8.0` | `989ca85c62abcca92b303aa12fd2ccff2ed30fed` |
-| Kueue | `v0.20.2` | `296ec3db567abbe36b65a63695710e3d3f3d0bdb` |
-| Grove | `v0.1.0-alpha.16` | `e33b8353e66dd6ed86fd4913660f88f8dbd17955` |
-| KAI-Scheduler | `v0.18.6` | `279f61c6d55b20bd47a43f2560c1b4f646a55547` |
-| Volcano | `v1.16.0` | `41f27d567fb5bdaf2cab01e1caaf48f7e266eefb` |
+| Kueue | `v0.21.0` | `4a96ab96c2a68a43d735d70bf75d2d7f38f47b17` |
+| Grove | `v0.2.1-beta1` | `c9b6835baa9d64bbbb2657dfd86ad54d83e506d1` |
+| KAI-Scheduler | `v0.19.1` | `45ceacdcfa38206ef0bacdb90381efac5deed337` |
+| Volcano | `v1.16.1` | `a2543678633b4e30fda413f8ad386fc34e10f8ae` |
 
-除明确标为 Alpha 的 Grove 外，正文按表中稳定 release 审校。生产仍须核对各项目的 Kubernetes compatibility、migration guide、Chart 和镜像 digest。
+除明确标为 Beta/Alpha 的 Grove 外，正文按表中稳定 release 审校。生产仍须核对各项目的 Kubernetes compatibility、migration guide、Chart 和镜像 digest。
 
-辅助主线快照（未发布，仅用于审计时的实现/文档对照）：Koordinator `main@618b581b32668e317b0d18523d46cf9f55b549d8`。Grove 的 alpha.13 tag 直接指向 `af2df1ffff0ae7a1135554564a6240a3f22f2c35`；没有额外主线能力层纳入稳定承诺。这些分支事实不替代上表的稳定 release。
+辅助主线快照（未发布，仅用于审计时的实现/文档对照）：Koordinator `main@e6ad866fdec4bd6f4375714ac5be8eaef89ba56a`。Grove 的 Beta/Alpha 通道与 KAI `v0.20.1` tag-only 不计入稳定 release；没有额外主线能力层纳入稳定承诺。这些分支事实不替代上表的稳定 release。
 
-Volcano `v1.16.0-alpha.0`、`.1`、`.2` 是 v1.16.0 之前的历史 prerelease；Kubernetes `v1.38.0-alpha.2` 仍是 Core 预览线，不替代 `v1.37.1`；Kueue `v0.20.0-rc.1` 是历史 RC，最终稳定线已进入 `v0.20.2`。Alpha/RC 只用于 CRD、Chart 和升级预演，不能进入稳定选型矩阵。
+Volcano `v1.16.0-alpha.0`、`.1`、`.2` 是 v1.16.0 之前的历史 prerelease；Kubernetes `v1.38.0-beta.0` 仍是 Core 预览线，不替代 `v1.37.3`；Kueue `v0.20.0-rc.1` 是历史 RC，稳定线已进入 `v0.21.0`。Alpha/RC 只用于 CRD、Chart 和升级预演，不能进入稳定选型矩阵。
 
-KAI 的 tag-only 证据：[`v0.20.1@5922dc7d`](https://github.com/kai-scheduler/KAI-Scheduler/tree/5922dc7d1a4661d3fc43d60943f92a775c892bdc)；审校时它没有对应正式 GitHub Release，不替代上表的正式 v0.18.6。旧维护分支 [`v0.16.9@724da838`](https://github.com/kai-scheduler/KAI-Scheduler/tree/724da8388358b7673495a935948ea0a67a86140b) 也只作历史分支证据。
+KAI 的 tag-only 证据：[`v0.20.1@5922dc7d`](https://github.com/kai-scheduler/KAI-Scheduler/tree/5922dc7d1a4661d3fc43d60943f92a775c892bdc)；审校时它没有对应正式 GitHub Release，不替代上表的正式 v0.19.1。旧维护分支 [`v0.16.9@724da838`](https://github.com/kai-scheduler/KAI-Scheduler/tree/724da8388358b7673495a935948ea0a67a86140b) 也只作历史分支证据。
 
 #### 5.9.2 通用排障命令 {#ai-schedulers-a-2-通用排障命令}
 
@@ -7212,9 +7290,12 @@ helm get manifest <release> -n <namespace> > helm-manifest-backup.yaml
 | 主题 | 链接 |
 |------|------|
 | GitHub | <https://github.com/kubernetes-sigs/kueue> |
-| v0.20.2 Release | <https://github.com/kubernetes-sigs/kueue/releases/tag/v0.20.2> |
-| v0.20.2 tag object | <https://github.com/kubernetes-sigs/kueue/tree/b0fbbfe44ff20ee7f74cc0485c1a6812fe999a93> |
-| v0.20.2 exact source | <https://github.com/kubernetes-sigs/kueue/tree/296ec3db567abbe36b65a63695710e3d3f3d0bdb> |
+| v0.21.0 Release | <https://github.com/kubernetes-sigs/kueue/releases/tag/v0.21.0> |
+| v0.21.0 tag object | <https://github.com/kubernetes-sigs/kueue/tree/c57878f971d7de7061118da03ca23fb468b5a4a6> |
+| v0.21.0 exact source | <https://github.com/kubernetes-sigs/kueue/tree/4a96ab96c2a68a43d735d70bf75d2d7f38f47b17> |
+| v0.20.2 Release（历史） | <https://github.com/kubernetes-sigs/kueue/releases/tag/v0.20.2> |
+| v0.20.2 tag object（历史） | <https://github.com/kubernetes-sigs/kueue/tree/b0fbbfe44ff20ee7f74cc0485c1a6812fe999a93> |
+| v0.20.2 exact source（历史） | <https://github.com/kubernetes-sigs/kueue/tree/296ec3db567abbe36b65a63695710e3d3f3d0bdb> |
 | v0.20.1 Release（历史） | <https://github.com/kubernetes-sigs/kueue/releases/tag/v0.20.1> |
 | v0.20.1 exact source（历史） | <https://github.com/kubernetes-sigs/kueue/tree/237d77ecdf4a7551784bb5c07a497bb64c5dff2f> |
 | v0.19.6 exact source（历史） | <https://github.com/kubernetes-sigs/kueue/tree/f0e95cea51b5591e0177fbe0fa06a299f36db548> |
@@ -7233,7 +7314,9 @@ helm get manifest <release> -n <namespace> > helm-manifest-backup.yaml
 | 主题 | 链接 |
 |------|------|
 | GitHub | <https://github.com/ai-dynamo/grove> |
-| v0.1.0-alpha.16 Release | <https://github.com/ai-dynamo/grove/releases/tag/v0.1.0-alpha.16> |
+| v0.2.1-beta1 Release | <https://github.com/ai-dynamo/grove/releases/tag/v0.2.1-beta1> |
+| v0.2.1-beta1 exact source（lightweight tag） | <https://github.com/ai-dynamo/grove/tree/c9b6835baa9d64bbbb2657dfd86ad54d83e506d1> |
+| v0.1.0-alpha.16 Release（历史） | <https://github.com/ai-dynamo/grove/releases/tag/v0.1.0-alpha.16> |
 | v0.1.0-alpha.16 exact source（lightweight tag） | <https://github.com/ai-dynamo/grove/tree/e33b8353e66dd6ed86fd4913660f88f8dbd17955> |
 | Core Concepts | <https://github.com/ai-dynamo/grove/tree/e33b8353e66dd6ed86fd4913660f88f8dbd17955/docs/user-guide/01_core-concepts> |
 | Operator API | <https://github.com/ai-dynamo/grove/blob/e33b8353e66dd6ed86fd4913660f88f8dbd17955/docs/api-reference/operator-api.md> |
@@ -7247,8 +7330,11 @@ helm get manifest <release> -n <namespace> > helm-manifest-backup.yaml
 | 主题 | 链接 |
 |------|------|
 | GitHub | <https://github.com/kai-scheduler/KAI-Scheduler> |
-| v0.18.6 Release | <https://github.com/kai-scheduler/KAI-Scheduler/releases/tag/v0.18.6> |
-| v0.18.6 exact source（lightweight tag） | <https://github.com/kai-scheduler/KAI-Scheduler/tree/279f61c6d55b20bd47a43f2560c1b4f646a55547> |
+| v0.19.1 Release | <https://github.com/kai-scheduler/KAI-Scheduler/releases/tag/v0.19.1> |
+| v0.19.1 exact source（lightweight tag） | <https://github.com/kai-scheduler/KAI-Scheduler/tree/45ceacdcfa38206ef0bacdb90381efac5deed337> |
+| v0.20.1 tag-only（非 Release） | <https://github.com/kai-scheduler/KAI-Scheduler/tree/5922dc7d1a4661d3fc43d60943f92a775c892bdc> |
+| v0.18.6 Release（历史） | <https://github.com/kai-scheduler/KAI-Scheduler/releases/tag/v0.18.6> |
+| v0.18.6 exact source（历史，lightweight tag） | <https://github.com/kai-scheduler/KAI-Scheduler/tree/279f61c6d55b20bd47a43f2560c1b4f646a55547> |
 | Quickstart | <https://github.com/kai-scheduler/KAI-Scheduler/tree/279f61c6d55b20bd47a43f2560c1b4f646a55547/docs/quickstart> |
 | Batch Scheduling | <https://github.com/kai-scheduler/KAI-Scheduler/tree/279f61c6d55b20bd47a43f2560c1b4f646a55547/docs/batch> |
 | Queues | <https://github.com/kai-scheduler/KAI-Scheduler/tree/279f61c6d55b20bd47a43f2560c1b4f646a55547/docs/queues> |
@@ -7267,15 +7353,18 @@ helm get manifest <release> -n <namespace> > helm-manifest-backup.yaml
 | 主题 | 链接 |
 |------|------|
 | GitHub | <https://github.com/volcano-sh/volcano> |
-| v1.16.0 Release | <https://github.com/volcano-sh/volcano/releases/tag/v1.16.0> |
-| v1.16.0 tag object | <https://github.com/volcano-sh/volcano/tree/b4ad252f3fd42c766d11d204e97622cddbbe4bd5> |
-| v1.16.0 peeled source | <https://github.com/volcano-sh/volcano/tree/41f27d567fb5bdaf2cab01e1caaf48f7e266eefb> |
+| v1.16.1 Release | <https://github.com/volcano-sh/volcano/releases/tag/v1.16.1> |
+| v1.16.1 tag object | <https://github.com/volcano-sh/volcano/tree/8295f9e7a37a3d713ef6b3c25b4a0a069dbf44dd> |
+| v1.16.1 peeled source | <https://github.com/volcano-sh/volcano/tree/a2543678633b4e30fda413f8ad386fc34e10f8ae> |
+| v1.16.0 Release（历史） | <https://github.com/volcano-sh/volcano/releases/tag/v1.16.0> |
+| v1.16.0 tag object（历史） | <https://github.com/volcano-sh/volcano/tree/b4ad252f3fd42c766d11d204e97622cddbbe4bd5> |
+| v1.16.0 peeled source（历史） | <https://github.com/volcano-sh/volcano/tree/41f27d567fb5bdaf2cab01e1caaf48f7e266eefb> |
 | v1.15.3 Release（历史） | <https://github.com/volcano-sh/volcano/releases/tag/v1.15.3> |
 | v1.15.3 tag object（历史） | <https://github.com/volcano-sh/volcano/tree/72a1885f88ce90aa3f89bd23442c448e1ca6fada> |
 | v1.15.3 源码快照（历史） | <https://github.com/volcano-sh/volcano/tree/d2dd7024f4af3070f9d99d68a78973893908a743> |
 | v1.15.2 源码快照（历史） | <https://github.com/volcano-sh/volcano/tree/1462fb7b4835970708717456e3aed85e697ec2eb> |
 | GHSA-j38h-7pfq-cxmw | <https://github.com/volcano-sh/volcano/security/advisories/GHSA-j38h-7pfq-cxmw> |
-| 官网固定快照 | <https://github.com/volcano-sh/website/tree/f5258704d7ef5bda28f31ba51950cdea9adbe921> |
+| 官网固定快照 | <https://github.com/volcano-sh/website/tree/ba3d305f797f13c1d880cb50f82d6fa46acf93f7> |
 | Helm Chart `volcano-1.15.2` | <https://github.com/volcano-sh/helm-charts/tree/c2050e3debe58dbcdf9bb75b667799eec9409513> |
 | 官方文档 | <https://volcano.sh/en/docs/> |
 | Architecture | <https://volcano.sh/en/docs/architecture/> |
@@ -7289,7 +7378,7 @@ helm get manifest <release> -n <namespace> > helm-manifest-backup.yaml
 
 #### 5.9.8 合并前历史证据（迁移审计）
 
-以下链接保留合并前 AI scheduler 文档使用的 exact source 和 release 证据。当前正文已升级到 Kueue v0.20.2、Grove alpha.16、KAI-Scheduler v0.18.6 与 Volcano v1.16.0；历史链接只用于复核旧章节，不扩大当前稳定承诺。
+以下链接保留合并前 AI scheduler 文档使用的 exact source 和 release 证据。当前正文已升级到 Kueue v0.21.0、Grove v0.2.1-beta1、KAI-Scheduler v0.19.1 与 Volcano v1.16.1；历史链接只用于复核旧章节，不扩大当前稳定承诺。
 
 - Grove alpha.13 Release：<https://github.com/ai-dynamo/grove/releases/tag/v0.1.0-alpha.13>
 - Grove alpha.13 exact source：<https://github.com/ai-dynamo/grove/tree/af2df1ffff0ae7a1135554564a6240a3f22f2c35>
@@ -7311,6 +7400,12 @@ helm get manifest <release> -n <namespace> > helm-manifest-backup.yaml
 - KAI-Scheduler v0.17.2 PodGroup API：<https://github.com/kai-scheduler/KAI-Scheduler/blob/2df9a1ffca535d602d57023074b824606e312797/pkg/apis/scheduling/v2alpha2/podgroup_types.go>
 - KAI-Scheduler v0.17.2 PyTorch grouper：<https://github.com/kai-scheduler/KAI-Scheduler/blob/2df9a1ffca535d602d57023074b824606e312797/pkg/podgrouper/podgrouper/plugins/kubeflow/pytorch/pytorch_grouper.go>
 - Kueue v0.19.4 Release：<https://github.com/kubernetes-sigs/kueue/releases/tag/v0.19.4>
+- KServe 上一轮官网 canary rollout：<https://github.com/kserve/website/blob/71c8b22a05d6be72560b2cc326865930063cd0e8/docs/model-serving/generative-inference/llmisvc/canary-rollout.md>
+- KServe 上一轮官网 KV cache offloading：<https://github.com/kserve/website/blob/71c8b22a05d6be72560b2cc326865930063cd0e8/docs/model-serving/generative-inference/llmisvc/kv-cache-offloading.md>
+- KServe 上一轮官网 AgentGateway：<https://github.com/kserve/website/blob/71c8b22a05d6be72560b2cc326865930063cd0e8/docs/model-serving/generative-inference/llmisvc/llmisvc-agentgateway.md>
+- Kubeflow 26.03.1 Istio path routing：<https://github.com/kubeflow/community-distribution/blob/26.03.1/common/istio/README.md#virtualservice-conflicts-with-kserve-path-based-routing>
+- Volcano 上一轮官网快照：<https://github.com/volcano-sh/website/tree/f5258704d7ef5bda28f31ba51950cdea9adbe921>
+- Koordinator 上一轮 main 快照（历史证据）：<https://github.com/koordinator-sh/koordinator/tree/618b581b32668e317b0d18523d46cf9f55b549d8>
 
 #### 5.9.9 CNCF AI 调度参考 {#ai-schedulers-a-8-cncf-ai-调度参考}
 
@@ -7325,13 +7420,13 @@ helm get manifest <release> -n <namespace> > helm-manifest-backup.yaml
 
 
 
-> **从 v1.8.2 到 v1.16.0：Helm、Webhook、CRD、Queue 调度语义与 Cloud Native Colocation 的兼容边界**
+> **从 v1.8.2 到 v1.16.1：Helm、Webhook、CRD、Queue 调度语义与 Cloud Native Colocation 的兼容边界**
 
 ---
 
-> 稳定目标版本：Volcano `v1.16.0@41f27d567fb5bdaf2cab01e1caaf48f7e266eefb`；tag object 为 `b4ad252f3fd42c766d11d204e97622cddbbe4bd5`；官方文档快照 `master@f5258704d7ef5bda28f31ba51950cdea9adbe921`；`volcano-1.15.2@c2050e3debe58dbcdf9bb75b667799eec9409513` 只作历史 chart 证据，v1.16.0 部署前需重新核对 chart/OCI 发布物；审校日期：2026-10-20。网站分支只用于文档证据；不把其后主线内容写成 v1.16.0 能力。
+> 稳定目标版本：Volcano `v1.16.1@a2543678633b4e30fda413f8ad386fc34e10f8ae`；tag object 为 `8295f9e7a37a3d713ef6b3c25b4a0a069dbf44dd`；官方文档快照 `master@ba3d305f797f13c1d880cb50f82d6fa46acf93f7`；`volcano-1.15.2@c2050e3debe58dbcdf9bb75b667799eec9409513` 只作历史 chart 证据，v1.16.1 部署前需重新核对 chart/OCI 发布物；审校日期：2026-12-02。网站分支只用于文档证据；不把其后主线内容写成 v1.16.1 能力。
 
-> `v1.16.0-alpha.0`、`.1`、`.2` 是正式 v1.16.0 之前的历史 prerelease；当前稳定目标已切换到 v1.16.0，不把 alpha 阶段的中间行为当作独立稳定承诺。
+> `v1.16.0-alpha.0`、`.1`、`.2` 是正式 v1.16.0 之前的历史 prerelease；当前稳定目标已切换到 v1.16.1，不把 alpha 阶段的中间行为当作独立稳定承诺。
 
 ---
 
@@ -7339,7 +7434,7 @@ helm get manifest <release> -n <namespace> > helm-manifest-backup.yaml
 
 #### 6.1.1 核心结论 {#volcano-upgrade-1-1-核心结论}
 
-Volcano v1.8.2 到 v1.16.0 不能被视为一次单纯的 Deployment 镜像替换。这个跨度同时经过了 Queue API 字段扩展、默认 Queue plugin 两次切换、admission 证书 Job 生命周期修复、Cloud Native Colocation/Volcano Agent 引入、更多 CRD 加入、v1.15.0 的新抢占与 DRA quota 语义、v1.15.1/v1.15.2/v1.15.3 的安全和调度补丁，以及 v1.16.0 的 NamespaceQueue、fairshare、Unschedulable Job Cache 和 HyperNode 能力。
+Volcano v1.8.2 到 v1.16.1 不能被视为一次单纯的 Deployment 镜像替换。这个跨度同时经过了 Queue API 字段扩展、默认 Queue plugin 两次切换、admission 证书 Job 生命周期修复、Cloud Native Colocation/Volcano Agent 引入、更多 CRD 加入、v1.15.0 的新抢占与 DRA quota 语义、v1.15.1/v1.15.2/v1.15.3 的安全和调度补丁，以及 v1.16.0 的 NamespaceQueue、fairshare、Unschedulable Job Cache 和 HyperNode 能力、v1.16.1 的 gang/PDB/证书修复。
 
 最需要提前锁定的结论是：
 
@@ -7407,7 +7502,7 @@ Webhook 位于 API Server 写入路径上。证书或 Service 失效时，问题
 
 ---
 
-### 6.3 v1.8.2 到 v1.16.0 版本矩阵 {#volcano-upgrade-v1-8-2-到-v1-16-0-版本矩阵}
+### 6.3 v1.8.2 到 v1.16.1 版本矩阵 {#volcano-upgrade-v1-8-2-到-v1-16-0-版本矩阵}
 
 #### 6.3.1 主版本变化矩阵 {#volcano-upgrade-3-1-主版本变化矩阵}
 
@@ -7425,8 +7520,9 @@ Webhook 位于 API Server 写入路径上。证书或 Service 失效时，问题
 | v1.15.2 | `proportion` | DRA count 改为常数时间、校验非法值并使用 overflow-safe arithmetic；reclaim/preempt 驱逐后复核 predicate/device feasibility；修复 backfill nil node、HAMi Ascend preemption 和 terminating PodGroup 状态 | 正式 Chart tag `volcano-1.15.2` 指向 `c2050e3...`；不改变 v1.15.0 feature 开关模型 | `>=1.15.0,<1.15.2` 受 GHSA-j38h-7pfq-cxmw 影响，应升级并重放恶意大 count、设备抢占与 terminating PodGroup 用例 |
 | v1.15.3 | `proportion` | 修复 DRA quota int64 overflow、Pod 重建后的 stale PodGroup annotation，以及增量 snapshot 纳入 not-ready placeholder node | release source `d2dd702...`；chart 发布物需按 v1.15.3 tag/OCI digest 重新核对；不改变 v1.15.0 feature 开关模型 | 从 v1.15.2 升级后重放大计数、Pod 重建、节点 NotReady/Ready 和 GPU/DRA snapshot 场景 |
 | v1.16.0 | `proportion`（NamespaceQueue/fairshare/cache 默认关闭） | 引入 NamespaceQueue 层级 namespace quota、fairshare 历史 resource-seconds、Unschedulable Job Cache、HyperNode 拓扑集成；支持 Kubernetes 1.36、DRA scoring、nodegroup queue quota 和 accelerator 改进 | `NamespaceQueue=true`、`UnschedulableJobCache=true` 等能力需显式开启；NamespaceQueue 先只有 capacity plugin，不能与 proportion 并用；fairshare 默认无持久化 | 先验证默认关闭路径，再分别验证 NamespaceQueue、fairshare、cache、HyperNode、DRA 与 Kubernetes 1.36 组合；缓存重启清空，不能当作持久状态 |
+| v1.16.1 | `proportion`（继承 v1.16.0） | 修复 minSubGroups+labelSelector、 gangpreempt/gangreclaim 的 PDB、DRF 二次回滚 panic、eviction 回滚节点信息、DRA-only Pod 提前绑定、不可解 predicate 节点排除、PodGroup condition/event 重复更新；增强 Queue Metrics 与 root queue 保护配置 | Webhook 升级复用有效证书；新增 `custom.admission_root_queue_protection_enable`；不改变 v1.16.0 的 chart/feature-gate 模型 | 滚动前备份 webhook 证书/CA；重放 gang 部分就绪、PDB 抢占、eviction 回滚、DRA-only Pod 与 dashboard 查询 |
 
-> v1.16.0 是本文的稳定目标版本。官网分支快照只用于固定辅助证据；现有 `volcano-1.15.2` chart commit 仅作为历史已验证 chart 证据，v1.16.0 的 chart/OCI 发布物必须在部署前重新固定，不把晚于该 tag 的主线能力写成稳定能力。
+> v1.16.1 是本文的稳定目标版本。官网分支快照只用于固定辅助证据；现有 `volcano-1.15.2` chart commit 仅作为历史已验证 chart 证据，v1.16.1 的 chart/OCI 发布物必须在部署前重新固定，不把晚于该 tag 的主线能力写成稳定能力。
 
 #### 6.3.2 Queue CRD 字段不是 Queue 行为 {#volcano-upgrade-3-2-queue-crd-字段不是-queue-行为}
 
@@ -7484,7 +7580,7 @@ v1.16.0 proportion（NamespaceQueue/fairshare/cache 默认关闭）
 | 回滚 | Helm 可回滚已记录模板，但不能自动回滚外部节点状态或所有 CRD 语义 | 需要重新 apply 旧 manifest，并自行处理状态兼容 |
 | 切换路径 | 需要核对现有资源 Helm ownership | 需要核对 field manager、资源名和 namespace，不能直接假设可互换 |
 
-不要在一次升级中同时完成“v1.8.2 到 v1.16.0”和“manifest 安装改成 Helm”两种迁移。两者同时发生会把版本差异、字段所有权、资源命名和 hook 生命周期混在同一个故障面中。
+不要在一次升级中同时完成“v1.8.2 到 v1.16.1”和“manifest 安装改成 Helm”两种迁移。两者同时发生会把版本差异、字段所有权、资源命名和 hook 生命周期混在同一个故障面中。
 
 #### 6.4.2 关键 chart 差异 {#volcano-upgrade-4-2-关键-chart-差异}
 
@@ -8099,7 +8195,7 @@ kubectl get jobs.batch.volcano.sh,podgroups.scheduling.volcano.sh -A
 kubectl get events -A --sort-by=.lastTimestamp
 ```
 
-最终验收必须回到[6.2 升级成功的六个层次](#volcano-upgrade-升级成功的六个层次)的六层模型。只有 Helm、Pod Ready 或 CRD list 成功，都不足以单独证明 v1.8.2 到 v1.16.0 已实现行为兼容的平滑升级；NamespaceQueue、fairshare、Unschedulable Job Cache 和 HyperNode 还要分别验证默认关闭与显式开启路径。
+最终验收必须回到[6.2 升级成功的六个层次](#volcano-upgrade-升级成功的六个层次)的六层模型。只有 Helm、Pod Ready 或 CRD list 成功，都不足以单独证明 v1.8.2 到 v1.16.1 已实现行为兼容的平滑升级；NamespaceQueue、fairshare、Unschedulable Job Cache 和 HyperNode 还要分别验证默认关闭与显式开启路径。
 
 ## 第7篇：KServe {#kserve}
 
@@ -8109,7 +8205,7 @@ kubectl get events -A --sort-by=.lastTimestamp
 >
 > 基于 KServe 官方仓库与官网文档整理：<https://github.com/kserve/kserve>
 >
-> 稳定版本基线：`kserve/kserve v0.21.0@d1482554fc4f66dd41aee70e01f5174e24f265bd`（lightweight tag，commit 即源码）；未发布主线快照：`kserve/kserve master@bb22cc477a6bd317bb2c7e357a85efcab8c7462a`、官网 `kserve/website main@71c8b22a05d6be72560b2cc326865930063cd0e8`；审校日期：2026-10-20。主线快照只用于说明未进入 tag 的后续方向，不计入 v0.21.0 兼容承诺。
+> 稳定版本基线：`kserve/kserve v0.21.0@d1482554fc4f66dd41aee70e01f5174e24f265bd`（lightweight tag，commit 即源码）；未发布主线快照：`kserve/kserve master@6527334b73d142bfb30e49ccae81d22b12a33e29`、官网 `kserve/website main@45b1dc97ad8d6bd532a5842b0ed4cf8eaf85ad59`；审校日期：2026-12-02。主线快照只用于说明未进入 tag 的后续方向，不计入 v0.21.0 兼容承诺。`v0.22.0-rc0` 已出现，但只是 prerelease，不替代 v0.21.0 稳定基线。
 
 > `v0.21.0-rc0`/`rc1` 已被 `v0.21.0` 正式 Release 取代，不再单列边界；本轮没有更新的 prerelease。
 
@@ -8170,9 +8266,9 @@ KServe 当前呈现明显的双轨策略：
 | v0.21.0 稳定 | 弹性与 TLS | KEDA direct scaling 与 `idleReplicaCount=0` true scale-to-zero；controller `--tls-min-version`/`--tls-cipher-suites`、默认 TLS 1.2、证书热重载；transformer SSL 配置 |
 | v0.21.0 稳定 | 运行时与依赖 | Python 3.13 支持、transformer CA bundle 读取；UDS tokenizer sidecar 被 vLLM render deployment 取代；WVA 从 VA CRD 迁到 annotation 发现；CRD 管理重构支持独立安装；依赖升至 Go 1.26、KEDA v2.20.2、Envoy AI Gateway v1.1.0、llm-d 0.10 |
 | 固定官网快照 | AgentGateway 集成指南 | 通过自定义 HTTPRoute `backendRef` 指向外部 `AgentgatewayBackend`，增加 token 解析、GenAI OTel 属性和 token rate limit；这不是 KServe 自带 AgentGateway |
-| 未发布 master | 主线快照 | 固定 `master@bb22cc47` 只用于观察 tag 后方向（后续 PR、依赖与测试），不把其中任何实现写成 v0.21.0 已发布能力 |
+| 未发布 master | 主线快照 | 固定 `master@6527334` 只用于观察 tag 后方向（后续 PR、依赖与测试），不把其中任何实现写成 v0.21.0 已发布能力 |
 
-本章后续凡写“稳定”均指 `v0.21.0@d1482554` tag 的行为；凡写“未发布主线”均只指 `master@bb22cc47` 的固定内容，不把它扩展为 v0.21.0 的兼容承诺。
+本章后续凡写“稳定”均指 `v0.21.0@d1482554` tag 的行为；凡写“未发布主线”均只指 `master@6527334` 的固定内容，不把它扩展为 v0.21.0 的兼容承诺。
 
 #### 7.1.5 KServe 不是什么 {#kserve-1-4-kserve-不是什么}
 
@@ -8693,7 +8789,7 @@ KServe 支持 `oci://` 模型分发路径，并提供 modelcar/native/fetch 等�
 
 `v0.21.0` 的 fetch 模式由 storage-initializer 使用 oras-py 拉取 image layers，只把 `/models/` 解到共享 `/mnt/models`，不依赖 Kubernetes ImageVolume，也不保留长期 modelcar sidecar。它支持按节点架构解析 multi-arch manifest、首个 `imagePullSecret`、自定义 CA 和显式 insecure registry；`ociModelMode: fetch` 或 `oci+fetch://` 仍要求启用 OCI model support。当前实现明确不支持 LLMInferenceService fetch、legacy dockercfg、多 secret 合并或同 Pod 混用非 OCI URI，也没有证明 fetch 一定快于 native/modelcar；官方同期发布了 OCI model delivery 的启动基准，选型时应以自身镜像与网络实测为准。
 
-上一轮固定主线的其余观察项也全部进入 `v0.21.0`：`ms://` ModelScope storage provider、P/D engine 的 NixlConnector、LoRA adapter 的 LocalModelCache/配置校验与 mount-path 冲突处理、transformer SSL 配置和 controller TLS 证书热重载。依赖树的安全修复与 Gateway API Inference Extension 的 weighted `InferencePool` 后端选择测试随 release 固化。新的固定主线快照 `master@bb22cc477a6bd317bb2c7e357a85efcab8c7462a` 只用于后续观察，不代表 v0.21.0 之外的兼容承诺。
+上一轮固定主线的其余观察项也全部进入 `v0.21.0`：`ms://` ModelScope storage provider、P/D engine 的 NixlConnector、LoRA adapter 的 LocalModelCache/配置校验与 mount-path 冲突处理、transformer SSL 配置和 controller TLS 证书热重载。依赖树的安全修复与 Gateway API Inference Extension 的 weighted `InferencePool` 后端选择测试随 release 固化。新的固定主线快照 `master@6527334b73d142bfb30e49ccae81d22b12a33e29` 只用于后续观察，不代表 v0.21.0 之外的兼容承诺；`v0.22.0-rc0` 也不进入稳定矩阵。
 
 #### 7.6.4 Local Model Cache {#kserve-6-4-local-model-cache}
 
@@ -9178,7 +9274,7 @@ spec:
 | `ENVOY_GATEWAY_VERSION` | `v1.8.1` |
 | `ENVOY_AI_GATEWAY_VERSION` | `v1.1.0` |
 
-官网 `main@71c8b22a05d6be72560b2cc326865930063cd0e8` 固定快照截至本轮审校仍以 v0.20.0 的 versioned docs 和安装页面为主；页面中的 Helm/OCI 命令应显式使用 `--version v0.21.0`，并与上述依赖版本配套。官网页面与 release 资产的更新节奏可能不同；不能把主线页面的新参数与 v0.21.0 CRD 或 Chart 混用。生产安装应固定一个 KServe release，并使用同版本 CRD、Chart、runtime image 和依赖清单。
+官网 `main@45b1dc97ad8d6bd532a5842b0ed4cf8eaf85ad59` 固定快照截至本轮审校仍以 v0.20.0 的 versioned docs 和安装页面为主；页面中的 Helm/OCI 命令应显式使用 `--version v0.21.0`，并与上述依赖版本配套。官网页面与 release 资产的更新节奏可能不同；不能把主线页面的新参数与 v0.21.0 CRD 或 Chart 混用。生产安装应固定一个 KServe release，并使用同版本 CRD、Chart、runtime image 和依赖清单；`v0.22.0-rc0` 只作预览。
 
 #### 7.8.2 Standard InferenceService 安装依赖 {#kserve-8-2-standard-inferenceservice-安装依赖}
 
@@ -9451,7 +9547,8 @@ kubectl get daemonset -n kserve kserve-localmodelnode-agent
 | v0.21.0 KV transfer 参数生成 | <https://github.com/kserve/kserve/blob/d1482554fc4f66dd41aee70e01f5174e24f265bd/pkg/controller/v1alpha2/llmisvc/config_merge.go> |
 | v0.21.0 分组路由实现 | <https://github.com/kserve/kserve/blob/d1482554fc4f66dd41aee70e01f5174e24f265bd/pkg/controller/v1alpha2/llmisvc/router_group.go> |
 | v0.21.0 依赖矩阵 | <https://github.com/kserve/kserve/blob/d1482554fc4f66dd41aee70e01f5174e24f265bd/kserve-deps.env> |
-| 未发布 kserve master 源码快照 | <https://github.com/kserve/kserve/tree/bb22cc477a6bd317bb2c7e357a85efcab8c7462a> |
+| 未发布 kserve master 源码快照 | <https://github.com/kserve/kserve/tree/6527334b73d142bfb30e49ccae81d22b12a33e29> |
+| 上一轮未发布 master（历史证据） | <https://github.com/kserve/kserve/tree/bb22cc477a6bd317bb2c7e357a85efcab8c7462a> |
 | v0.21.0 Controller TLS profile | <https://github.com/kserve/kserve/blob/d1482554fc4f66dd41aee70e01f5174e24f265bd/pkg/tls/tls_default.go> |
 | v0.21.0 Tokenizer 调谐 | <https://github.com/kserve/kserve/blob/d1482554fc4f66dd41aee70e01f5174e24f265bd/pkg/controller/v1alpha2/llmisvc/tokenizer.go> |
 | v0.21.0 Scheduler 参数迁移 | <https://github.com/kserve/kserve/blob/d1482554fc4f66dd41aee70e01f5174e24f265bd/pkg/controller/v1alpha2/llmisvc/scheduler.go> |
@@ -9470,10 +9567,11 @@ kubectl get daemonset -n kserve kserve-localmodelnode-agent
 | LLMInferenceService 安装 | <https://kserve.github.io/website/docs/admin-guide/kubernetes-deployment-llmisvc> |
 | LLMInferenceService Overview | <https://kserve.github.io/website/docs/model-serving/generative-inference/llmisvc/llmisvc-overview> |
 | Local Model Cache | <https://kserve.github.io/website/docs/model-serving/generative-inference/modelcache/localmodel> |
-| 固定官网源码快照 | <https://github.com/kserve/website/tree/71c8b22a05d6be72560b2cc326865930063cd0e8> |
-| KV Cache Offloading（官网源码快照） | <https://github.com/kserve/website/blob/71c8b22a05d6be72560b2cc326865930063cd0e8/docs/model-serving/generative-inference/llmisvc/kv-cache-offloading.md> |
-| LLMISVC Canary Rollout（官网源码快照） | <https://github.com/kserve/website/blob/71c8b22a05d6be72560b2cc326865930063cd0e8/docs/model-serving/generative-inference/llmisvc/canary-rollout.md> |
-| LLMISVC AgentGateway（官网源码快照） | <https://github.com/kserve/website/blob/71c8b22a05d6be72560b2cc326865930063cd0e8/docs/model-serving/generative-inference/llmisvc/llmisvc-agentgateway.md> |
+| 固定官网源码快照 | <https://github.com/kserve/website/tree/45b1dc97ad8d6bd532a5842b0ed4cf8eaf85ad59> |
+| 上一轮官网源码快照（历史证据） | <https://github.com/kserve/website/tree/71c8b22a05d6be72560b2cc326865930063cd0e8> |
+| KV Cache Offloading（官网源码快照） | <https://github.com/kserve/website/blob/45b1dc97ad8d6bd532a5842b0ed4cf8eaf85ad59/docs/model-serving/generative-inference/llmisvc/kv-cache-offloading.md> |
+| LLMISVC Canary Rollout（官网源码快照） | <https://github.com/kserve/website/blob/45b1dc97ad8d6bd532a5842b0ed4cf8eaf85ad59/docs/model-serving/generative-inference/llmisvc/canary-rollout.md> |
+| LLMISVC AgentGateway（官网源码快照） | <https://github.com/kserve/website/blob/45b1dc97ad8d6bd532a5842b0ed4cf8eaf85ad59/docs/model-serving/generative-inference/llmisvc/llmisvc-agentgateway.md> |
 | API Reference | <https://kserve.github.io/website/docs/reference/crd-api> |
 
 ## 第8篇：Kubeflow {#kubeflow}
@@ -9484,11 +9582,11 @@ kubectl get daemonset -n kserve kserve-localmodelnode-agent
 >
 > 基于 Kubeflow Community Distribution 官方仓库整理：<https://github.com/kubeflow/community-distribution>
 >
-> 稳定版本基线：Community Distribution `26.03.1@f09f3eeaa25cc852665f460497a42b7fc68639ac`，审校日期：2026-10-20。组件矩阵以该 release 的 manifests 为准；本轮复核稳定 Release 未变化。
+> 稳定版本基线：Community Distribution `26.10.0@7e4c522f87d293ac413d89e05a3935a9d76016ec`，审校日期：2026-12-02。组件矩阵以该 release 的 manifests 为准；v26.10 默认启用 Workspaces 2.0（Notebooks v2），Notebooks v1 保留为可选。
 
 ---
 
-> 发行版集成边界：本篇固定 Community Distribution `26.03.1` 所带组件版本与安装补丁；前一篇独立 KServe `v0.21.0` 的能力不能推定为本发行版已包含。升级 KServe / Istio 需单独复核发行版的依赖、RBAC 与 patch。
+> 发行版集成边界：本篇固定 Community Distribution `26.10.0` 所带组件版本与安装补丁；前一篇独立 KServe `v0.21.0` 的能力不能推定为本发行版已包含。升级 KServe / Istio 需单独复核发行版的依赖、RBAC 与 patch。`26.10.0` 把 Workspaces 2.0 设为默认，并引入 Helm chart 预览；从 `26.03.1` 升级需要计划控制面中断。
 
 ### 8.1 定位与阅读方式 {#kubeflow-定位与阅读方式}
 
@@ -9599,27 +9697,30 @@ community-distribution/
 
 #### 8.2.2 文档快照组件矩阵 {#kubeflow-2-2-文档快照组件矩阵}
 
-`26.03.1@f09f3eeaa25cc852665f460497a42b7fc68639ac` 的 README 给出的主要组件版本和资源信号如下：
+`26.10.0@7e4c522f87d293ac413d89e05a3935a9d76016ec` 的 README 与 release notes 给出的主要组件版本和资源信号如下：
 
 | 组件 | 本地路径 | 上游版本 | 角色 |
 |------|----------|----------|------|
-| Training Operator | `applications/training-operator/upstream` | `v1.9.2` | 训练任务 CRD |
-| Trainer | `applications/trainer/upstream` | `v2.2.0` | 新一代训练控制面 |
-| Kubeflow Notebooks | `applications/notebooks-v1/upstream` | `v1.11.0` | 交互式开发 |
-| Kubeflow Dashboard | `applications/dashboard/upstream` | `v2.0.0` | 平台门户 |
-| Katib | `applications/katib/upstream` | `v0.19.0` | HPO / NAS |
-| KServe Models Web App | `applications/kserve/models-web-app` | `v0.18.0` | 模型 endpoint UI |
-| KServe | `applications/kserve/kserve` | `v0.18.0` | 在线推理节点 |
-| Kubeflow Pipelines | `applications/pipeline/upstream` | `2.16.1` | 工作流和 artifact |
-| Kubeflow Hub | `applications/hub/upstream` | `v0.3.9` | Model Registry / Catalog |
-| Spark Operator | `applications/spark/spark-operator` | `2.5.0` | Spark 任务 |
-| Istio | `common/istio` | `1.30.1` | 网格、入口、授权 |
-| Knative | `common/knative` | `v1.22.0` | KServe serverless 基础 |
-| cert-manager | `common/cert-manager` | `1.20.2` | webhook 证书 |
-| Dex | `common/dex` | `2.45.1` | 默认 OIDC IdP |
-| OAuth2-Proxy | `common/oauth2-proxy` | `7.15.2` | OIDC client 和入口会话 |
+| Training Operator | `applications/training-operator/upstream` | 以 26.10.0 manifests 为准 | 训练任务 CRD |
+| Trainer | `applications/trainer/upstream` | `v2.4.0` | 新一代训练控制面，随 JobSet `0.13.0` |
+| Kubeflow Notebooks | `applications/notebooks-v1/upstream` | `v1.11.1` | 可选交互式开发；默认路径已切换 Workspaces 2.0 |
+| Kubeflow Workspaces | 以 26.10.0 manifests 为准 | `v2.0.0` | 默认 Notebooks v2 工作区 |
+| Kubeflow Dashboard | `applications/dashboard/upstream` | `v2.0.1` | 平台门户 |
+| Katib | `applications/katib/upstream` | 以 26.10.0 manifests 为准 | HPO / NAS |
+| KServe Models Web App | `applications/kserve/models-web-app` | `v1.1.0` | 模型 endpoint UI |
+| KServe | `applications/kserve/kserve` | `v0.21.0` | 在线推理节点 |
+| Kubeflow Pipelines | `applications/pipeline/upstream` | `2.18.0` | 工作流和 artifact，对应 `kfp==2.18.0` |
+| Kubeflow Hub | `applications/hub/upstream` | `v0.3.18` | Model Registry / Catalog |
+| Spark Operator | `applications/spark/spark-operator` | `2.5.2` | Spark 任务 |
+| Istio | `common/istio` | `1.31.3` | 网格、入口、授权 |
+| Knative | `common/knative` | `v1.24.0` | KServe serverless 基础 |
+| cert-manager | `common/cert-manager` | `1.21.2` | webhook 证书 |
+| Dex | `common/dex` | `2.46.1` | 默认 OIDC IdP |
+| OAuth2-Proxy | `common/oauth2-proxy` | `7.15.5` | OIDC client 和入口会话 |
 
-README 给出的总资源粗略信号是 CPU `4380m`、内存 `12341Mi`、PVC `65GB`。这不是生产 sizing，而是让安装者理解完整平台并不等于轻量单服务。
+README 给出的总资源粗略信号随 Workspaces 2.0 与组件升级变化，仍不是生产 sizing；安装前应以 26.10.0 manifests 重新计算 CPU、内存和 PVC。
+
+`26.10.0` 的升级边界：Workspaces 2.0 取代默认 Notebooks v1，清理旧 Notebook/Tensorboard/PVCViewer 必须等对象清空后再做；KServe 控制面与 Models Web Application 移到 `kserve` namespace，需要计划控制面中断；Pipelines 2.18.0 有数据库、授权、artifact 和 TensorBoard 迁移；既有 `ml-pipeline-ui` Deployment 需要按官方说明补 `Recreate` 策略。KFP v1 与 Notebooks v1 计划在 27.03 移除，不能把 26.10.0 当作无限期兼容承诺。
 
 #### 8.2.3 example/kustomization.yaml 的意义 {#kubeflow-2-3-example-kustomization-yaml-的意义}
 
@@ -9915,7 +10016,7 @@ Dashboard 是 Kubeflow 的平台门面。当前 overlay 中菜单包含：
 
 #### 8.6.2 Kubeflow Pipelines {#kubeflow-6-2-kubeflow-pipelines}
 
-Community Distribution 26.03.1 使用 Kubeflow Pipelines `2.16.1`。该 release 默认使用 SeaweedFS 作为 S3-compatible artifact store，而不是旧 MinIO。
+Community Distribution `26.10.0` 使用 Kubeflow Pipelines `2.18.0`。artifact store 的具体实现以 `26.10.0` manifests 为准；`26.03.1` 曾默认使用 SeaweedFS 作为 S3-compatible artifact store，升级前仍应核对 PVC、存储类和数据库迁移。
 
 Pipelines 的技术角色：
 
@@ -10076,7 +10177,7 @@ Kubeflow 发行版对 KServe 做了安全相关裁剪：
 | 删除不安全 `LLMInferenceServiceConfig` | 涉及 `IPC_LOCK`、`SYS_RAWIO`、`NET_RAW`、`runAsNonRoot: false` |
 | 删除 LLM config validating webhook | 注释说明 webhook server 未运行会产生 EOF |
 
-结论：Kubeflow Community Distribution 26.03.1 中固定的是 KServe v0.18.0，不能等同于独立安装 KServe v0.19.0，也不能据此假设已完整启用其 LLM 高级能力。生产如果要独立升级并启用 LLMISVC、LocalModelCache 或节点本地模型缓存，需要重新评估 CRD/controller 所有权、PSS、安全上下文、DaemonSet 权限和 webhook 可用性。
+结论：Kubeflow Community Distribution `26.10.0` 中固定的是 KServe `v0.21.0`，不能等同于独立安装 KServe `v0.22.0-rc0`，也不能据此假设已完整启用其 LLM 高级能力。生产如果要独立升级并启用 LLMISVC、LocalModelCache 或节点本地模型缓存，需要重新评估 CRD/controller 所有权、PSS、安全上下文、DaemonSet 权限和 webhook 可用性。
 
 #### 8.7.5 Path-based routing {#kubeflow-7-5-path-based-routing}
 
@@ -10636,7 +10737,8 @@ KServe 安装和测试：
 | 主题 | 链接 |
 |------|------|
 | Community Distribution 仓库 | <https://github.com/kubeflow/community-distribution> |
-| 26.03.1 源码快照 | <https://github.com/kubeflow/community-distribution/tree/26.03.1> |
+| 26.10.0 源码快照 | <https://github.com/kubeflow/community-distribution/tree/7e4c522f87d293ac413d89e05a3935a9d76016ec> |
+| 26.03.1 源码快照（历史） | <https://github.com/kubeflow/community-distribution/tree/26.03.1> |
 | Kubeflow 官网 | <https://www.kubeflow.org/> |
 | Kubeflow Community | <https://www.kubeflow.org/docs/about/community/> |
 | Kubeflow Releases | <https://github.com/kubeflow/community-distribution/releases> |
@@ -10645,7 +10747,7 @@ KServe 安装和测试：
 | Kubeflow Notebooks | <https://www.kubeflow.org/docs/components/notebooks/> |
 | Kubeflow Katib | <https://www.kubeflow.org/docs/components/katib/> |
 | Kubeflow Training | <https://www.kubeflow.org/docs/components/training/> |
-| Istio VirtualService 与 KServe path routing 排障 | <https://github.com/kubeflow/community-distribution/blob/26.03.1/common/istio/README.md#virtualservice-conflicts-with-kserve-path-based-routing> |
+| Istio VirtualService 与 KServe path routing 排障 | <https://github.com/kubeflow/community-distribution/blob/26.10.0/common/istio/README.md#virtualservice-conflicts-with-kserve-path-based-routing> |
 | KServe Kubernetes Deployment Installation Guide | <https://kserve.github.io/website/docs/admin-guide/kubernetes-deployment> |
 | Istio Kubernetes Gateway API | <https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api/> |
 
@@ -10661,9 +10763,9 @@ KServe 安装和测试：
 | 节点软件栈 | [GPU Operator](#gpu-operator) | Driver、Toolkit、CDI、Plugin、GFD 与 DCGM；不拥有租户准入 |
 | 设备份额与隔离 | [HAMi](#hami)及 MIG / DRA driver | 唯一资源名、设备分配与注入链路；GPU 配额不自动形成硬隔离 |
 | Job 准入与放置 | [AI 调度器](#ai-schedulers) | Kueue 管配额/准入；Grove 管组件图；最终 Bind 交给明确的 scheduler |
-| 升级迁移 | [Volcano 升级](#volcano-upgrade) | 固定 `v1.8.2 → v1.16.0` 的版本矩阵、Queue/Webhook/Agent 与验收 |
+| 升级迁移 | [Volcano 升级](#volcano-upgrade) | 固定 `v1.8.2 → v1.16.1` 的版本矩阵、Queue/Webhook/Agent 与验收 |
 | 独立模型服务 | [KServe](#kserve) | 独立 `v0.21.0`、API、数据面、缓存、灰度和伸缩 |
-| 发行版平台 | [Kubeflow](#kubeflow) | `26.03.1` 固定组件、Profiles/RBAC、安装 patch 和升级约束 |
+| 发行版平台 | [Kubeflow](#kubeflow) | `26.10.0` 固定组件、Profiles/RBAC、Workspaces 2.0 和升级约束 |
 | KV 与推理内部编排 | [推理系统](AI-Inference-Deep-Dive.md) | Mooncake / Dynamo 数据移动、缓存路由与 P/D；不自动成为发行版内置组件 |
 
 ### 9.2 原生调度与五类 AI 项目统一比较 {#k8s-scheduler-与五类-ai-调度项目对比}
@@ -10683,7 +10785,7 @@ KServe 安装和测试：
 
 #### 9.2.2 能力矩阵 {#k8s-scheduler-10-2-能力矩阵}
 
-下表按本站固定版本比较：Kubernetes v1.37.1、Koordinator v1.8.0（本轮复核未变化）、Kueue v0.20.2、Grove v0.1.0-alpha.16、KAI-Scheduler v0.18.6 与 Volcano v1.16.0。“Gang 原子性”指 scheduler/admission 的组级提交语义，不代表 API Server 对多个 Pod binding 提供 ACID 事务。
+下表按本站固定版本比较：Kubernetes v1.37.3、Koordinator v1.8.0（本轮复核未变化）、Kueue v0.21.0、Grove v0.2.1-beta1、KAI-Scheduler v0.19.1 与 Volcano v1.16.1。“Gang 原子性”指 scheduler/admission 的组级提交语义，不代表 API Server 对多个 Pod binding 提供 ACID 事务。
 
 | 维度 | kube-scheduler v1.37.1 | Koordinator v1.8.0 | Kueue v0.20.2 | Grove v0.1.0-alpha.16 | KAI-Scheduler v0.18.6 | Volcano v1.16.0 |
 |------|------------------------|--------------------|---------------|--------------------------|-----------------------|-----------------|
