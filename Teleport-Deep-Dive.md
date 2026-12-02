@@ -4,7 +4,7 @@
 >
 > Teleport 仍是主要基线，但本文不把其它产品压缩成一行式竞品列表：The Bastion、Warpgate 按相同维度深入分析，Boundary、Pomerium、Guacamole 作为类别边界清晰的扩展参照。源码、版本和许可证均以固定链接为证据，不把营销页面或未发布主线当成稳定能力。
 >
-> **审校日期：2026-10-20。** Teleport `v18.10.0@ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d` 是主要稳定基线；其余版本和审计 commit 见第一章及附录 B。本轮复核 Teleport、The Bastion、Warpgate、Boundary、Pomerium 与 Guacamole 未发现新的正式 release 取代既有基线。原有文件路径保持不变，方便已有链接继续指向本文。
+> **审校日期：2026-12-02。** Teleport `v18.11.10@a2409e75364ef312099347782bd71e86dcaf8d10` 是主要稳定基线；其余版本和审计 commit 见第一章及附录 B。本轮复核 Teleport、The Bastion、Warpgate、Boundary、Pomerium 与 Guacamole 的正式 Release：Teleport、The Bastion、Warpgate、Pomerium 有新稳定版，Boundary 与 Guacamole 未变化。原有文件路径保持不变，方便已有链接继续指向本文。
 
 ---
 
@@ -47,11 +47,11 @@
 
 | 平台 | 固定证据（审校日） | tag/发布状态 | 许可证和边界 |
 | --- | --- | --- | --- |
-| Teleport | `v18.10.0@ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d` | 2026-07-09 正式 Release；lightweight tag | GitHub 源码 AGPL-3.0；官方 Community binary 另受 Community Edition License 和规模条件约束；Enterprise/Cloud 不纳入稳定承诺 |
-| The Bastion | `v3.24.01@30c8b522ddd9db2993e22b05b0ee19f961cadf1d` | 2026-07-08 正式 Release；lightweight tag | Apache-2.0；Perl 插件/helper 与 Unix 账号模型属于项目实现，部署仍需按目标系统加固 |
-| Warpgate | `v0.29.2@5c5ee3f2e300ff01d305c3fe9301fe68ec1ad934` | 2026-10-07 正式 Release；lightweight tag | Apache-2.0；单二进制和 SQLite 是该版本稳定边界，主线新协议不前推 |
+| Teleport | `v18.11.10@a2409e75364ef312099347782bd71e86dcaf8d10` | 2026-11-16 正式 Release；lightweight tag | GitHub 源码 AGPL-3.0；官方 Community binary 另受 Community Edition License 和规模条件约束；Enterprise/Cloud 不纳入稳定承诺 |
+| The Bastion | `v3.25.00@3d9dd5aec16defa397d5ed832dd6a0a32a601dfd` | 2026-11-10 正式 Release；lightweight tag | Apache-2.0；Perl 插件/helper 与 Unix 账号模型属于项目实现，部署仍需按目标系统加固 |
+| Warpgate | `v0.31.1@492cabc6b4861d4f5b86779f470dab42787d3a25` | 2026-12-01 正式 Release；lightweight tag | Apache-2.0；单二进制和 SQLite 仍是该版本稳定边界，主线新协议不前推；v0.31.1 含多项安全修复 |
 | Boundary | `v0.21.3@8c9715c868537616a11e0ea555b20042e212bdbc` | 2026-04-30 正式 Release；lightweight tag | Business Source License 1.1（MariaDB BSL 文本）；生产使用须复核变更日期和商业条款，不把它写成 Apache OSS |
-| Pomerium | `v0.33.4@5cd94927fee53f35a2bbd77797cc9524094bff78` | 2026-10-02 正式 Release；lightweight tag | Apache-2.0；HTTP/TCP identity-aware proxy 边界，企业托管/高级策略另行核对 |
+| Pomerium | `v0.34.2@85e8e7b85806924d41343fd5703ac9c491f95965` | 2026-11-25 正式 Release；lightweight tag | Apache-2.0；HTTP/TCP identity-aware proxy 边界，企业托管/高级策略另行核对 |
 | Guacamole | server `1.6.0@1f664e08feae6e7d15d8146b78acab2e6fb470ae`；client `1.6.0@0537c89cd783681b986ff8f8c4e0b97ec6873371` | 审校日未找到 GitHub Release；官方 `1.6.0` annotated tag 可验证但按 tag-only 处理 | Apache-2.0；不把无 Release 的 tag-only 当作厂商稳定兼容承诺，部署前仍应固定并测试 server/client 实际发行包 |
 
 正式 Release、tag-only、RC/prerelease、主线快照和商业/托管能力必须分开。本文没有把 Boundary 的主线功能、Guacamole `1.6.0` tag 后变化、Teleport Enterprise entitlement 或任何产品的 SaaS 行为算进稳定兼容性。
@@ -107,18 +107,18 @@ Teleport 的价值不在于取代每个目标系统，而在于把“谁、以�
 | 官方 Community 二进制 | 同提交 Feature Matrix 标为 Teleport Community Edition License；许可文件限定为少于 100 名员工且年收入低于 1,000 万美元的组织 | 不能因为源码是 AGPL 就推断官方下载二进制也不受附加条件；部署前必须复核当期许可文本 |
 | Enterprise / Cloud | 商业发行、托管控制面和额外 entitlement | 不纳入本文稳定兼容承诺，只在能力矩阵中标出边界 |
 
-因此，本文使用“OSS”表示 **以 `v18.10.0` AGPL 源码和 Community 功能面为核心的自托管路径**，不是法律意见，也不替部署方判断官方下载包、商标、支持或再分发条件。
+因此，本文使用“OSS”表示 **以 `v18.11.10` AGPL 源码和 Community 功能面为核心的自托管路径**，不是法律意见，也不替部署方判断官方下载包、商标、支持或再分发条件。
 
 ### 1.7 Teleport 稳定版本证据
 
-截至 2026-10-20，GitHub `releases/latest` 仍返回 `v18.10.0`，其 Release 状态为 `draft=false`、`prerelease=false`。该 tag 是 lightweight tag，直接指向 source commit：
+截至 2026-12-02，GitHub `releases/latest` 返回 `v18.11.10`，其 Release 状态为 `draft=false`、`prerelease=false`。该 tag 是 lightweight tag，直接指向 source commit：
 
 ```text
-v18.10.0
-└── commit ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d
+v18.11.10
+└── commit a2409e75364ef312099347782bd71e86dcaf8d10
 ```
 
-`master` 是下一个 major 的开发分支，仓库还存在多种 `v19.*-dev.*` tag；这些都不是本文的稳定能力证据。页面中的字段、默认值和兼容判断以 `ddaa46…` 为准，不把随后主线实现倒灌到 v18。
+`master` 是下一个 major 的开发分支，仓库还存在多种 `v19.*-dev.*` tag；这些都不是本文的稳定能力证据。页面中的字段、默认值和兼容判断以 `a2409e7…` 为准，不把随后主线实现倒灌到 v18；v18.10.0 仍是上一稳定基线，保留为历史迁移证据。
 
 ### 1.8 v18.10.0 与 OSS 直接相关的变化
 
@@ -130,6 +130,18 @@ v18.10.0
 | Kubernetes `kubernetes_resources.verbs` 中任意位置的 `*` 均应生效 | 模板展开和多 verb 角色要做回归；不要依赖旧版本的错误拒绝行为 |
 | 添加 ephemeral container 要求同一 Role 同时有 `exec` 和 `patch`/`update` | 旧角色在升级后可能被拒绝，需显式核对 `pods/ephemeralcontainers` 权限 |
 | 无效 Role expression、Access Request wildcard 与 session-join 字段在创建时加强校验 | 配置即代码流水线可能从“运行时失败”变成“创建时失败”，升级前应 dry-run/测试提交 |
+
+### 1.9 v18.11.10 稳定增量
+
+`v18.11.10` 是 v18.11 patch 线的最新正式 Release（lightweight tag `a2409e7…`）。相对 v18.10.0，本轮 release notes 明确的变化集中在：
+
+| 变化 | 运维影响 |
+| --- | --- |
+| 多行 `phase.yaml` shell 命令在首个错误处失败 | 依赖旧行为继续执行后续命令的安装/升级 phase 需要改写；失败会提前暴露，回滚脚本要按幂等重跑设计 |
+| Beam 相关审计事件可回放，包括 traffic capture 和 session end | 审计回放链路需验证事件顺序、缺事件和权限；回放能力不扩大录制保留期或不可抵赖性 |
+| 修复 MCP tool-list 响应丢字段 | MCP gateway 客户端应回归 `tools/list` 的完整 schema，不能只测握手或单个工具调用 |
+
+`v18.11.10` 是 patch 级基线，不改变本文对 Auth/Proxy/Agent、短期证书、Role/标签、MFA、反向隧道和多协议审计的架构判断；v18.10.0 的具体变化保留为上一基线证据。
 
 ---
 
@@ -147,7 +159,9 @@ The Bastion 以 SSH 入口和出口协议断开为中心：用户使用标准 SS
 
 Warpgate 是 Rust 单二进制，直接监听 SSH、HTTPS/Web UI、Kubernetes、MySQL、PostgreSQL、RDP 和 VNC 入口；用户在 Web 管理界面把 target 分配给账号，浏览器可作为终端客户端，原生客户端可使用 ticket/配置连接。SQLite 保存用户、target、策略和录制元数据，部署快但多实例共享状态、密钥备份和高可用需额外设计。它的协议覆盖比纯 SSH bastion 广，却不等于 Teleport 的统一 CA、自动资源发现或跨集群信任模型。
 
-本文固定到 v0.29.2。v0.29.0 引入 session approval/JIT 访问（target 可要求管理员逐会话批准）、MFA enforcement 策略与新用户默认凭据策略，并把 Kubernetes `exec`/`attach`/`port-forward`/debug 纳入结构化审计；session 拆分为用户会话与 target 会话，SSH host key 从数据目录迁入数据库。该版本含破坏性 API 变化：官方声明兼容的 Terraform provider 为 v1.2.0、Kubernetes operator 为 v0.4.11，旧 API client 必须先核对。v0.29.0 还修复四个安全通告（Kubernetes 证书校验错误信息与数据库错误暴露、已删除重建用户的 HTTP/Kubernetes 旧会话保持登录、删除用户不关闭原生会话）及 TOTP 密钥熵源问题；v0.29.1 补上 approval 记忆与 RDP 等待界面两处修复；v0.29.2 修复 OIDC 签名密钥轮换期间的间歇性 SSO 登录失败。这些仍是访问治理与安全修复，不把 Warpgate 变成 Teleport 式统一身份控制面。
+本文固定到 v0.31.1。v0.29.0 引入 session approval/JIT 访问（target 可要求管理员逐会话批准）、MFA enforcement 策略与新用户默认凭据策略，并把 Kubernetes `exec`/`attach`/`port-forward`/debug 纳入结构化审计；session 拆分为用户会话与 target 会话，SSH host key 从数据目录迁入数据库。该版本含破坏性 API 变化：官方声明兼容的 Terraform provider 为 v1.2.0、Kubernetes operator 为 v0.4.11，旧 API client 必须先核对。v0.29.0 还修复四个安全通告（Kubernetes 证书校验错误信息与数据库错误暴露、已删除重建用户的 HTTP/Kubernetes 旧会话保持登录、删除用户不关闭原生会话）及 TOTP 密钥熵源问题；v0.29.1 补上 approval 记忆与 RDP 等待界面两处修复；v0.29.2 修复 OIDC 签名密钥轮换期间的间歇性 SSO 登录失败。这些仍是访问治理与安全修复，不把 Warpgate 变成 Teleport 式统一身份控制面。
+
+`v0.30.x → v0.31.1` 新增的稳定边界主要在安全与运维：v0.31.1 修复 Kubernetes 代理转发客户端 `X-Remote-User`/`X-Remote-Group`/`X-Remote-Extra-*` 头（使用 request-header 认证的集群可能被伪造为 `system:masters`）、自服务 ticket 在授权角色撤销/过期后仍可用、LDAP 用户删除后同步 SSH key 仍有效、HTTP 代理 `X-Forwarded-*` 伪造与 SSO logout CSRF、未认证 SSH 公钥 offer 触发无界 LDAP/DB 工作、审批等待期间 port-forward 队列无界、RDP 虚拟通道无界内存，以及 `record_scp: false` 时 `scp ...; <command>` 绕过录制。另新增 GitOps 同步历史、`match_by: subject`、Helm RDP/VNC 监听配置和多项 header/限额硬化。升级到 v0.31.1 后应按这些攻击面重放规则，而不是只验证登录成功。
 
 ### 2.4 Boundary：控制器、Worker 与 session broker
 
@@ -157,7 +171,7 @@ Boundary 将 controller（身份、scope、policy、target）、worker（靠近�
 
 Pomerium 在请求到达 HTTP/HTTPS/TCP upstream 前校验 OIDC/JWT claims、device/context 和 route policy，可向应用注入身份 headers。它适合内部 Web、API、SSH-over-TCP 等零信任入口，但不会解析 SSH PTY、数据库 query、Kubernetes object 或 RDP 帧，也不负责签发目标资源证书。IdP、policy store、TLS secret、proxy 实例和 upstream 本身是故障域。
 
-本文固定到 v0.33.4。v0.33.3 修复 outbound connection reload 时 owner/changed-options 识别、MCP `ext_proc` 对 databroker 的重连，以及按 OAuth2 server metadata 协商 token endpoint authentication method；`v0.33.2` 虽有 tag，但 release build 失败且没有发布 binary、package 或 image，生产资产不能固定到 v0.33.2 tag-only。v0.33.4 将 Envoy 从 1.38.2 更新到 1.38.5，包含 downstream client 性能/DoS 修复、依赖安全更新和 composite filter；这些仍是代理实现和依赖安全更新，不扩大 Pomerium 的协议或审计边界。
+本文固定到 v0.34.2。v0.33.3 修复 outbound connection reload 时 owner/changed-options 识别、MCP `ext_proc` 对 databroker 的重连，以及按 OAuth2 server metadata 协商 token endpoint authentication method；`v0.33.2` 虽有 tag，但 release build 失败且没有发布 binary、package 或 image，生产资产不能固定到 v0.33.2 tag-only。v0.33.4 将 Envoy 从 1.38.2 更新到 1.38.5，包含 downstream client 性能/DoS 修复、依赖安全更新和 composite filter。v0.34.2 进一步修复 Envoy admin/内部 HTTP client 的 socket 与内存泄漏、MCP tracer provider 泄漏、raft 模式下无法成功的健康检查，并硬化 hosted authenticate 的 CA、代理和域名匹配；这些仍是代理实现和依赖安全更新，不扩大 Pomerium 的协议或审计边界。
 
 ### 2.6 Guacamole：浏览器远程桌面协议网关
 
@@ -733,7 +747,7 @@ flowchart TB
 
 ### 8.5 从 PoC 到生产的迁移清单
 
-1. 固定 `v18.10.0@ddaa46…` 和 Community/源码构建来源，记录 SBOM、hash 与构建参数；
+1. 固定 `v18.11.10@a2409e7…` 和 Community/源码构建来源，记录 SBOM、hash 与构建参数；
 2. 把 Auth、Proxy 和资源 Agent 拆分为独立 service account/OS user；
 3. 从单机 SQLite/本地 recording 迁移到受支持的 HA state/audit/object backend；
 4. 建立 Public/Private L4 LB、DNS、TLS 续期、NTP 与 diagnostics；
@@ -878,7 +892,7 @@ Self-hosted Teleport 的官方顺序是：
 
 约束是 Auth 应为最新组件，Proxy 版本不得高于 Auth，Agent 版本不得高于 Proxy。跨多个 major 必须逐个 major 升级，例如 v15 → v16 → v17 → v18，不能直接 v15 → v18。
 
-升级到 v18.10.0 前应额外完成：
+升级到 v18.11.10 前应额外完成：
 
 - 在隔离/测试 Auth 上提交全部 Role，发现新创建时校验拒绝；
 - 检查 Kubernetes wildcard verb 和 ephemeral container Role；
@@ -913,7 +927,7 @@ Patch 回滚也应先确认 backend schema 和写入兼容。跨 major 安全降
 | self-hosted 形态 | Auth/Proxy/Agent 多角色 Go 服务；可拆分和 HA | Perl/SSH 入口出口，单机或 active/active；无外部 DB 依赖 | Rust 单二进制，内置 HTTPS/SSH/Kubernetes/DB/RDP/VNC/Web UI | Controller + worker + session broker；状态库和 worker 分离 | Identity-aware HTTP/TCP proxy，可自托管多组件 | guacd + Web 应用；连接配置与外围身份系统分离 |
 | 主要协议 | SSH、Kubernetes、数据库、HTTP/TCP、Desktop、MCP | SSH/PTY、SFTP/SCP、网络设备；其它协议靠 helper | SSH、Kubernetes、MySQL、PostgreSQL、RDP、VNC、HTTPS | TCP session brokering；协议理解有限 | HTTP/HTTPS、TCP 应用 | RDP、VNC、SSH、Telnet 等浏览器协议 |
 | 是否需要专用客户端 | `tsh` 可选；原生客户端经 proxy/local proxy | 标准 SSH 客户端和 bastion wrapper | 原生 SSH/DB 客户端或浏览器；配置 ticket | Boundary CLI/desktop 连接流程通常需要 | 浏览器、JWT/OIDC 或 TCP client | 浏览器为主；无需目标端客户端 |
-| 用户认证/MFA/SSO | Local、GitHub、TOTP/WebAuthn；OIDC/SAML 等按 edition | Unix/LDAP/realm、SSH key；MFA/SSO 由插件或外围 IdP | Local、OIDC/SSO、TOTP（以 v0.29.2 配置为准） | OIDC/LDAP 等 controller auth；MFA 多由 IdP | OIDC、JWT、Pomerium policy/IdP | 可接 LDAP/OIDC/HTTP header；自身不是完整 IdP |
+| 用户认证/MFA/SSO | Local、GitHub、TOTP/WebAuthn；OIDC/SAML 等按 edition | Unix/LDAP/realm、SSH key；MFA/SSO 由插件或外围 IdP | Local、OIDC/SSO、TOTP（以 v0.31.1 配置为准） | OIDC/LDAP 等 controller auth；MFA 多由 IdP | OIDC、JWT、Pomerium policy/IdP | 可接 LDAP/OIDC/HTTP header；自身不是完整 IdP |
 | 机器身份与短期凭据 | CA、短期 cert、`tbot`、JWT/SPIFFE/X.509 | SSH key/Unix account；无统一短期 CA | ticket/target credential；SQLite 保存配置，非 Teleport CA | worker credential、Vault credential injection、短期 session token | 上游 JWT/headers；不签发 SSH/DB cert | 连接凭据由配置/外部 secret 提供 |
 | 资源级授权模型 | Role + labels + traits + target principals，目标再授权 | realm、Unix group/DAC、delegated group、命令策略 | user-target 一对一/显式映射、role 与 target 配置 | scope/role、target、session policy；最终凭据在目标/Vault | route policy、identity/group/claim、TCP route | connection 列表/组权限；细粒度资源发现需外围目录 |
 | 临时访问/JIT/审批 | Access Request 基础流程；完整 JIT/Access Lists 为商业边界 | delegated group/临时 token 可由插件实现；无统一审批控制面 | ticket 可设过期；无多级审批工作流 | session authorization 与 credential injection；审批需外围工作流 | policy/identity 生命周期；无基础设施 JIT | 无原生 JIT/审批，依赖外围系统 |
@@ -1029,7 +1043,7 @@ Teleport 仍是本文的主基线，因为它同时覆盖用户/机器身份、�
 - 需要通用零信任网络、EDR、Secrets Manager、microVM Sandbox 或完整账号密码托管；
 - 组织希望使用官方 Community 预编译 binary 但不满足其当期许可条件。
 
-### 13.7 v18.10.0 OSS 与商业边界矩阵
+### 13.7 v18.11.10 OSS 与商业边界矩阵 {#13-7-v18-10-0-oss-与商业边界矩阵}
 
 | 能力 | Community / AGPL 源码稳定范围 | 不纳入的商业/产品边界 |
 | --- | --- | --- |
@@ -1089,27 +1103,28 @@ Teleport OSS 最有价值的能力是把多协议访问统一到同一组 CA、�
 
 ### B.1 Release 与源码
 
-- GitHub Release：<https://github.com/gravitational/teleport/releases/tag/v18.10.0>
-- Exact source：<https://github.com/gravitational/teleport/tree/ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d>
-- AGPL 源码许可证：<https://github.com/gravitational/teleport/blob/ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d/LICENSE>
-- Community binary license：<https://github.com/gravitational/teleport/blob/ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d/build.assets/LICENSE-community>
-- v18.10.0 Feature Matrix：<https://github.com/gravitational/teleport/blob/ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d/docs/pages/feature-matrix.mdx>
+- GitHub Release：<https://github.com/gravitational/teleport/releases/tag/v18.11.10>
+- Exact source：<https://github.com/gravitational/teleport/tree/a2409e75364ef312099347782bd71e86dcaf8d10>
+- AGPL 源码许可证：<https://github.com/gravitational/teleport/blob/a2409e75364ef312099347782bd71e86dcaf8d10/LICENSE>
+- Community binary license：<https://github.com/gravitational/teleport/blob/a2409e75364ef312099347782bd71e86dcaf8d10/build.assets/LICENSE-community>
+- v18.11.10 Feature Matrix：<https://github.com/gravitational/teleport/blob/a2409e75364ef312099347782bd71e86dcaf8d10/docs/pages/feature-matrix.mdx>
+- v18.10.0 Release（历史基线）：<https://github.com/gravitational/teleport/releases/tag/v18.10.0>
 
 #### B.1.1 The Bastion
 
-- Release：<https://github.com/ovh/the-bastion/releases/tag/v3.24.01>
-- Exact source（lightweight tag）：<https://github.com/ovh/the-bastion/tree/30c8b522ddd9db2993e22b05b0ee19f961cadf1d>
-- Apache-2.0 license：<https://github.com/ovh/the-bastion/blob/30c8b522ddd9db2993e22b05b0ee19f961cadf1d/LICENSE>
+- Release：<https://github.com/ovh/the-bastion/releases/tag/v3.25.00>
+- Exact source（lightweight tag）：<https://github.com/ovh/the-bastion/tree/3d9dd5aec16defa397d5ed832dd6a0a32a601dfd>
+- Apache-2.0 license：<https://github.com/ovh/the-bastion/blob/3d9dd5aec16defa397d5ed832dd6a0a32a601dfd/LICENSE>
 - Architecture and installation：<https://ovh.github.io/the-bastion/>
-- Configuration/reference：<https://github.com/ovh/the-bastion/tree/30c8b522ddd9db2993e22b05b0ee19f961cadf1d/doc>
+- Configuration/reference：<https://github.com/ovh/the-bastion/tree/3d9dd5aec16defa397d5ed832dd6a0a32a601dfd/doc>
 
 #### B.1.2 Warpgate
 
-- Release：<https://github.com/warp-tech/warpgate/releases/tag/v0.29.2>
-- Exact source（lightweight tag）：<https://github.com/warp-tech/warpgate/tree/5c5ee3f2e300ff01d305c3fe9301fe68ec1ad934>
-- Apache-2.0 license：<https://github.com/warp-tech/warpgate/blob/5c5ee3f2e300ff01d305c3fe9301fe68ec1ad934/LICENSE>
+- Release：<https://github.com/warp-tech/warpgate/releases/tag/v0.31.1>
+- Exact source（lightweight tag）：<https://github.com/warp-tech/warpgate/tree/492cabc6b4861d4f5b86779f470dab42787d3a25>
+- Apache-2.0 license：<https://github.com/warp-tech/warpgate/blob/492cabc6b4861d4f5b86779f470dab42787d3a25/LICENSE>
 - Documentation/configuration：<https://warpgate.null.page/>
-- Protocol and web UI source：<https://github.com/warp-tech/warpgate/tree/5c5ee3f2e300ff01d305c3fe9301fe68ec1ad934>
+- Protocol and web UI source：<https://github.com/warp-tech/warpgate/tree/492cabc6b4861d4f5b86779f470dab42787d3a25>
 
 #### B.1.3 Boundary
 
@@ -1121,10 +1136,10 @@ Teleport OSS 最有价值的能力是把多协议访问统一到同一组 CA、�
 
 #### B.1.4 Pomerium
 
-- Release：<https://github.com/pomerium/pomerium/releases/tag/v0.33.4>
-- Exact source（lightweight tag）：<https://github.com/pomerium/pomerium/tree/5cd94927fee53f35a2bbd77797cc9524094bff78>
-- Apache-2.0 license：<https://github.com/pomerium/pomerium/blob/5cd94927fee53f35a2bbd77797cc9524094bff78/LICENSE>
-- v0.33.2 未发布产物说明：<https://github.com/pomerium/pomerium/releases/tag/v0.33.3#user-content-note-on-v0332>
+- Release：<https://github.com/pomerium/pomerium/releases/tag/v0.34.2>
+- Exact source（lightweight tag）：<https://github.com/pomerium/pomerium/tree/85e8e7b85806924d41343fd5703ac9c491f95965>
+- Apache-2.0 license：<https://github.com/pomerium/pomerium/blob/85e8e7b85806924d41343fd5703ac9c491f95965/LICENSE>
+- v0.34.x 发布说明：<https://github.com/pomerium/pomerium/releases/tag/v0.34.2>
 - Architecture and routes：<https://www.pomerium.com/docs>
 - Authentication capabilities：<https://www.pomerium.com/docs/capabilities/authentication>
 
@@ -1171,10 +1186,20 @@ Teleport OSS 最有价值的能力是把多协议访问统一到同一组 CA、�
 
 ### B.5 合并前历史证据（迁移审计）
 
-以下链接来自合并前 Warpgate v0.29.1 与 Pomerium v0.33.3 的证据清单。当前正文已升级到 Warpgate v0.29.2 与 Pomerium v0.33.4；旧链接只用于复核历史版本，不改变当前稳定矩阵。
+以下链接来自合并前 Warpgate v0.29.1 与 Pomerium v0.33.3 的证据清单。当前正文已升级到 Warpgate v0.31.1 与 Pomerium v0.34.2；旧链接只用于复核历史版本，不改变当前稳定矩阵。
 
 - Pomerium v0.33.3 LICENSE：<https://github.com/pomerium/pomerium/blob/76042ed40db3bab9506b689f436716b6df624f23/LICENSE>
 - Pomerium v0.33.3 exact source：<https://github.com/pomerium/pomerium/tree/76042ed40db3bab9506b689f436716b6df624f23>
 - Warpgate v0.29.1 LICENSE：<https://github.com/warp-tech/warpgate/blob/54f93c807be2c161a94c0df764242849125161a8/LICENSE>
 - Warpgate v0.29.1 Release：<https://github.com/warp-tech/warpgate/releases/tag/v0.29.1>
 - Warpgate v0.29.1 exact source：<https://github.com/warp-tech/warpgate/tree/54f93c807be2c161a94c0df764242849125161a8>
+- Teleport v18.10.0 exact source（历史基线）：<https://github.com/gravitational/teleport/tree/ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d>
+- Teleport v18.10.0 LICENSE（历史基线）：<https://github.com/gravitational/teleport/blob/ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d/LICENSE>
+- Teleport v18.10.0 Community license（历史基线）：<https://github.com/gravitational/teleport/blob/ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d/build.assets/LICENSE-community>
+- Teleport v18.10.0 Feature Matrix（历史基线）：<https://github.com/gravitational/teleport/blob/ddaa46b8f4ee579d43480cd2d3b6a14b18e3ef7d/docs/pages/feature-matrix.mdx>
+- The Bastion v3.24.01 Release（历史基线）：<https://github.com/ovh/the-bastion/releases/tag/v3.24.01>
+- The Bastion v3.24.01 exact source（历史基线）：<https://github.com/ovh/the-bastion/tree/30c8b522ddd9db2993e22b05b0ee19f961cadf1d>
+- The Bastion v3.24.01 LICENSE（历史基线）：<https://github.com/ovh/the-bastion/blob/30c8b522ddd9db2993e22b05b0ee19f961cadf1d/LICENSE>
+- The Bastion v3.24.01 doc（历史基线）：<https://github.com/ovh/the-bastion/tree/30c8b522ddd9db2993e22b05b0ee19f961cadf1d/doc>
+- Pomerium v0.33.3 Release（历史基线）：<https://github.com/pomerium/pomerium/releases/tag/v0.33.3>
+- Pomerium v0.33.2 未发布产物说明（历史基线）：<https://github.com/pomerium/pomerium/releases/tag/v0.33.3#user-content-note-on-v0332>
