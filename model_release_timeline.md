@@ -1,6 +1,6 @@
 # 主流大模型发布时间时间线
 
-**覆盖范围：** 2022-01-01 至 2026-10-20（UTC，截止日固定为 2026-10-20）。
+**覆盖范围：** 2022-01-01 至 2026-12-02（UTC，截止日固定为 2026-12-02）。
 
 本文按“首次公开发布”排序，整理 DeepSeek、Moonshot/Kimi、Alibaba/Qwen、智谱/GLM、小米 MiMo、腾讯混元、OpenAI、Anthropic、Google 九个阵营的主线公开模型。模型先公布、后开放 API 或权重的情况，在“备注”中补充；同一系列的参数尺寸、日期后缀、蒸馏版和 API 快照通常不单列，除非它改变了模型定位或公开形态。
 
@@ -10,7 +10,7 @@
 - “公开”包括聊天产品、API、研究预览和开放权重；它们不是同一个状态，具体状态写在“发布形态”和“备注”中。
 - 只把重要的通用、推理、多模态、代码和 Agent 模型纳入主表。纯 embedding、rerank、ASR、TTS、图像、视频、翻译等专用模型默认排除；Gemma 作为 Google 的重要开放模型分支保留。
 - “前后继关系”是主线关系，不表示官方唯一命名或严格的一对一替代关系。比如 Flash、Mini、Haiku、Sonnet、Opus 等独立档位，只有在能力或产品定位明显变化时单列。
-- 2026 年条目按截止日当天可见的官方页面整理；官方页面后续可能继续更新。2026-10-20 截止的主表共 126 行，GPT-6 Chat/Intelligent UI 的条目是产品部署更新，不计作新的底层模型。
+- 2026 年条目按截止日当天可见的官方页面整理；官方页面后续可能继续更新。2026-12-02 截止的主表共 135 行，GPT-6 Chat/Intelligent UI 的条目是产品部署更新，不计作新的底层模型。
 
 ## 时间线
 
@@ -142,11 +142,20 @@
 | 2026-10-07 | OpenAI | GPT-6 in ChatGPT / Intelligent UI | 产品部署更新、Agent UI | ChatGPT 产品部署更新 | 将 GPT-6 能力接入 ChatGPT 与 Intelligent UI，强调界面、工具和交互形态变化 | GPT-6 family → ChatGPT/Intelligent UI deployment | [GPT-6 and Intelligent UI](https://openai.com/index/gpt-6-for-everyone/) | 这是产品部署更新，不是新的底层模型；不把它与 GPT-6 Astra、Sol/Luna 或 GPT-6.1 Sol 重复计为模型。 |
 | 2026-10-07 | Anthropic | Claude Haiku 5.5 | 轻量、代码、Agent | 正式发布、API/产品 | Haiku 5.5 提供更快、更低成本的 Claude 5.5 档位 | Haiku 4.5 → Haiku 5.5 | [Claude Haiku 5.5](https://www.anthropic.com/claude-haiku-5-5) | 截止 2026-10-20 已公开；不纳入截止日之后的条目。 |
 | 2026-10-13 | Google | Gemini 4 Argon | 通用、多模态、推理、Agent | 模型卡/产品与 API 公开 | 原生多模态和推理能力，支持约 1M context，面向通用 Agent 与复杂任务 | Gemini 3.5 → Gemini 4 Argon | [Gemini 4 Argon model card](https://deepmind.google/models/model-cards/gemini-4-argon/) | Google DeepMind 官方 model card 于 2026-10-13 发布；按新模型计入，不把同日产品部署名另列。 |
+| 2026-10-24 | Moonshot / Kimi | Kimi K3.1 Pro / K3.1 Pro Highspeed | 通用、多模态、推理、代码、Agent、开放权重 | 产品/API；权重计划 2026-11-04 前开放 | K3 的大规模后训练版本，3T 级开放权重、1M 上下文，强化编码、3D、金融研究和长程 Agent；Highspeed 提供约 2–3× 速度 | Kimi K3 → K3.1 Pro | [Kimi K3.1 Pro](https://www.kimi.com/en/blog/kimi-k3-1-pro) | 首发覆盖 Kimi.com、Kimi Work、Kimi Code 和 Kimi API；完整权重计划在 2026-11-04 前开放，Highspeed 与 Pro 合并为一行。 |
+| 2026-10-28 | Google | Gemini 4 Carbon | 通用、多模态、推理、代码、Agent | 限量预览（Fairwind 网络安全防御方）；2026-11-10 全面开放 | 面向最强网络安全与长程 agentic 任务，强调多步编码、漏洞发现/验证/修复和科学推理 | Gemini 4 Argon → Gemini 4 Carbon | [Gemini 4 Carbon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/)；[GA](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/) | 按首次公开日计入；10-28 起先向受信任网络安全防御方开放，11-10 扩展到开发者、企业和消费者。 |
+| 2026-11-04 | 腾讯混元 | Hy4 | 通用、多模态、推理、代码、Agent、开放权重 | 正式发布；权重近期开源 | 相比 Hy4 Preview 扩大预训练/后训练规模，首次加入视觉理解、Computer Use 和更强长程 Agent；强化办公、金融、游戏和科研 | Hy4 Preview → Hy4 → Hy4 Flash | [Hy4](https://www.tencent.com/zh-cn/tencent-launches-hy4-joining-the-ranks-of-the-worlds-leading-open-source-ai-models/) | 已在腾讯云 Tokenhub、WorkBuddy/CodeBuddy、元宝等产品上线；官方称将近期开源权重并发布系统卡片。 |
+| 2026-11-09 | Anthropic | Claude Fable 5.2 / Mythos 5.2 | 通用、代码、Agent、专用预览 | Fable 产品/API；Mythos 限量预览 | Fable/Mythos 5.1 的 5.2 更新，强化高难度编码、金融和科学研究工作流 | Fable/Mythos 5.1 → 5.2 | [Fable 5.2 / Mythos 5.2](https://www.anthropic.com/claude-fable-and-mythos-5-2) | 同一公告的两个档位合并为一行；Mythos 访问范围仍受限。 |
+| 2026-11-12 | Google | Gemini 4 Hydrogen | 通用、多模态、推理、代码、Agent | API/产品正式发布 | 面向日常编码和 agentic 工作流的高效模型，1M 上下文，强调速度、成本和多模型编排 | Gemini 3.8 Flash → Gemini 4 Hydrogen | [Gemini 4 Hydrogen](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/) | 与 Carbon/Argon 组成多模型工作流；可在 Antigravity Orchestrator 中作为执行/worker 模型。 |
+| 2026-11-16 | 腾讯混元 | Hy4 Flash | 通用、多模态、轻量、Agent | 正式发布；计划开源 | 224B 总参数（含 64B Engram）、12B 激活，支持 1M 上下文和多模态；以极低单任务成本面向日常办公与 Agent | Hy4 → Hy4 Flash | [Hy4 Flash](https://www.tencent.com/zh-cn/tencent-launches-hy4-flash-to-power-high-speed-cost-efficient-ai-deployment-for-everyday-workflows/) | 官方称解码速度超过 150 tps，单任务成本约为 Hy4 的 1/20；计划开源并高频迭代。 |
+| 2026-11-17 | OpenAI | GPT-6.2 Astra / GPT-6.2 Sol | 通用、推理、代码、Agent | 产品/API 正式发布 | Astra 面向高难度专业工作，Sol 面向日常高效工作；两者提升 token 效率、专业文档/表格/幻灯片、计算机使用和网络安全能力 | GPT-6.1 Sol → GPT-6.2 Astra/Sol | [GPT-6.2 Astra and Sol](https://openai.com/index/introducing-gpt-6-2-astra-sol/) | 同一公告的两个档位合并为一行；Astra 与 Sol 均通过 API 提供，Sol 沿用 GPT-6.1 Sol 价格。 |
+| 2026-11-18 | Google | Gemini 4 Neon | 通用、多模态、推理、代码、Agent | API/产品正式发布 | 面向复杂软件工程、知识工作和科学工作流的快速前沿模型，1M 上下文，强调端到端任务完成和成本效率 | Gemini 4 Argon/Carbon/Hydrogen → Neon | [Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) | 与 Carbon、Hydrogen 同属 Gemini 4 家族；官方定位为兼顾深度与效率。 |
+| 2026-11-23 | 智谱 / GLM | GLM-5.4 | 通用、多模态、推理、代码、Agent | Z.ai 产品发布；API 即将开放；权重计划开源 | 首个基于 Loop Transformer 的旗舰模型，约 750B 规模，通过循环共享层提升推理深度，面向 Generalized Coding、视频/游戏/3D 生成 | GLM-5.3 → GLM-5.4 | [GLM-5.4](https://z.ai/blog/glm-5.4) | 官方称 API 即将开放，权重将在安全加固后开源；1M 上下文下控制部署成本。 |
 
 ## 覆盖与校验说明
 
 - **阵营覆盖：** 主表覆盖 DeepSeek、Moonshot/Kimi、Alibaba/Qwen、智谱/GLM、Xiaomi/MiMo、腾讯混元、OpenAI、Anthropic、Google 九个阵营；Kimi、MiMo 和 Hunyuan 作为模型品牌/路线处理，没有错误地当作公司名称。
-- **日期处理：** 带“官方回顾”“官方报告”或“仅月份”的行，说明官方没有提供可安全使用的具体日；`2025-09-18/19` 等冲突也保留在备注中。预览、正式可用、API、开放权重分别记录，不相互替代。GPT-6.1 Sol 标记为模型变体，GPT-6 Chat/Intelligent UI 标记为产品部署更新；126 行统计不把后者当作新的基础模型。
+- **日期处理：** 带“官方回顾”“官方报告”或“仅月份”的行，说明官方没有提供可安全使用的具体日；`2025-09-18/19` 等冲突也保留在备注中。预览、正式可用、API、开放权重分别记录，不相互替代。GPT-6.1 Sol 标记为模型变体，GPT-6 Chat/Intelligent UI 标记为产品部署更新；135 行统计不把后者当作新的基础模型。
 - **专用模型边界：** 腾讯 Hunyuan 3D、图像、视频和翻译模型；Google 的 MedGemma、PaliGemma、CodeGemma；以及各家的纯语音、embedding、rerank 模型没有全部铺开，只有当其明显构成通用多模态主线时才保留。
 - **日期排序：** 表格按发布时间升序排列；同日条目按阵营和主线关系分组。`DeepSeek-V3.1` 的 2025-08-21 行记录首次公开，`DeepSeek-V3.1-Terminus` 的 2025-09-22 行记录后续稳定性更新；后者不应在统计模型代际时重复计数。
 - **官方来源：** 每一行至少有一个官方公告、官方模型页、官方仓库、官方文档或官方公司报告链接；第三方页面只用于交叉核对，没有作为主来源。
