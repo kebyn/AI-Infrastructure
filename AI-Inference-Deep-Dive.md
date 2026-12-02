@@ -1,6 +1,6 @@
 # 推理系统与压测深度文档
 
-> 审校日期：2026-10-20。沿用各组件固定证据，正式 Release、Alpha/Beta、RC、tag-only 与未发布主线快照分别记录；本轮复核 Mooncake、Dynamo、ModelExpress、AIPerf、GuideLLM、inference-perf、SGLang、vLLM 与 EvalScope 未发现新的正式 Release 取代既有稳定基线。
+> 审校日期：2026-12-02。沿用各组件固定证据，正式 Release、Alpha/Beta/RC、tag-only 与未发布主线快照分别记录；本轮复核 Mooncake、Dynamo、ModelExpress、AIPerf、GuideLLM、inference-perf、SGLang、vLLM 与 EvalScope 的新增正式 Release，并同步其稳定基线。
 
 ## 第1篇：公共概念：KVCache、P/D 分离与性能指标 {#inference-concepts}
 
@@ -135,7 +135,7 @@ LLM 压测至少应报告：
 >
 > 基于 Mooncake 官方文档 (https://kvcache-ai.github.io/Mooncake) 整理编写
 >
-> 稳定版本基线：`v0.3.13.post1@719735896c86b56fabec6cf3e825fb2ea640597a`，审校日期：2026-10-20。论文结论与软件实现会明确区分；`v0.3.13.post1` 为 lightweight tag，所列 commit 即 tag 直接指向的源码提交。上游另有 `v0.3.14-rc1`（annotated tag，解引用源码 `78566d459c140956fd15606e102132b1acc83eec`），仅作 RC 审计记录，不替换稳定基线。
+> 稳定版本基线：`v0.3.14@e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c`，审校日期：2026-12-02。论文结论与软件实现会明确区分；`v0.3.14` 为 lightweight tag，所列 commit 即 tag 直接指向的源码提交。旧的 `v0.3.13.post1@719735896c86b56fabec6cf3e825fb2ea640597a` 只保留为上一稳定基线与迁移证据。
 >
 > FAST 2025 最佳论文 | Moonshot AI 的 Kimi 服务平台
 
@@ -194,7 +194,21 @@ Mooncake 提出了三个关键洞察，从根本上重塑了 LLM 推理架构：
 | 可移植性与构建 | 增加 ROCm/HIP release wheel、ARM64 non-CUDA wheel、CUDA 13/EFA wheel，并建立 `scikit-build-core` Python 项目基础；`mooncake_master` 不再强制 CUDA | 每类 wheel 的 transport/accelerator 集合不同；`v0.3.13.post1` 只修正 wheel 依赖封装，不能把非 CUDA wheel 当作 GPU 功能包 |
 | 运维与多租户 | 新增 multi-tenant deployment guide，Master admin/metrics bind address 与 RPC/TENT worker 数可配置；配置项逐步结构化并补充严格解析与测试 | bind 到通配地址会扩大暴露面；租户 key 隔离仍不替代认证、授权、网络隔离和加密 |
 
-从旧基线升级时，至少应复测四条链路：TCP 池化后的 peer 重连、RDMA/EFA 跨 MR 边界传输、io_uring/SSD 恢复的一致性，以及 HA batch OpLog/standby promotion。已有 `v0.3.12.post1` 的 TENT QoS、租户配额和结构化对象结论仍成立，但本文的稳定兼容上限继续保持为 `v0.3.13.post1`；`v0.3.14-rc1` 的 wheel 发布验证信息不足以承诺运行时兼容性。
+从旧基线升级时，至少应复测四条链路：TCP 池化后的 peer 重连、RDMA/EFA 跨 MR 边界传输、io_uring/SSD 恢复的一致性，以及 HA batch OpLog/standby promotion。已有 `v0.3.12.post1` 的 TENT QoS、租户配额和结构化对象结论仍成立；`v0.3.14` 已取代 `v0.3.13.post1` 成为本文稳定兼容上限，升级到新基线时仍需按固定 tag 的 wheel 与硬件后端重新验证。
+
+#### 2.1.6 v0.3.14 稳定增量与升级边界 {#mooncake-1-6-v0-3-14-稳定增量与升级边界}
+
+`v0.3.14@e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c` 是 lightweight tag，包含 689 个提交和 99 位新贡献者。它把此前 RC/主线中的传输、存储和异构硬件能力收敛为正式 Release：
+
+| 领域 | v0.3.14 稳定变化 | 部署与兼容边界 |
+|------|------------------|----------------|
+| Transfer Engine / TENT | 增加 POSIX shared-memory intra-node transport；TCP 异步传输、多 rail 路由、大读 striping、lane 负载选择与空闲连接回收；RDMA 增加 pipelined operation、selective signaling、原生通知与可选自适应拥塞控制 | 新 transport 与多维路由会改变连接、超时和故障恢复画像；必须按实际 transport、HCA/GID 和拓扑重做带宽、尾延迟与重连测试 |
+| Store / SSD | 增加 Grace-Blackwell/Vera Rubin 的 NVLink EGM pooling；租户感知元数据、配额与驱逐细化；heartbeat 可恢复、异步清理和 RPC 隔离；DFS shard 扩缩、OSS/S3 backend 与 SSD→DRAM 预取 | EGM、DFS/OSS/S3 和本地 SSD 是不同数据路径；不要把 EGM 共享内存当作跨节点持久化，也不要省略对象存储的凭据与一致性验证 |
+| EP / PG | EP ElasticBuffer 增加 NCCL Device API backend、rank replacement recovery；PG 引入 IBGDA device collective 与 JIT CUDA/PyTorch adapter；PG 不再绑定特定 PyTorch 版本 | elastic peer 与 rank replacement 仍需固定通信库、拓扑和模型布局；JIT 编译把首次启动成本转移到部署期，镜像需保留编译工具链 |
+| 生态集成 | vLLM 多模态 disaggregated serving 通过 Mooncake Store 复用 cross-encoder embedding；TokenSpeed、TensorRT-LLM KVCMv2、LMDeploy 接入 Mooncake Store 作为 KV cache 池 | 这些是下游项目集成，不代表 Mooncake 自身替调用方管理模型路由、鉴权或多租户配额；组合版本需分别固定 |
+| 平台与分发 | 扩展 Hygon DCU、Cambricon MLU、MetaX MACA、Moore Threads MUSA、Biren SUPA、AWS Trainium/EFA、Intel XPU、Ascend NPU 与 macOS/Kylin/RISC-V 构建；新增 MemFabric wheel；PyPI wheel 支持 Python 3.14 | 各硬件后端的 wheel/transport 集合不同；不能仅凭同一版本号假定所有加速器、OS 与 Python 组合等价 |
+
+升级动作：先把部署固定到 `v0.3.14` 的 exact source 和对应 wheel，再按实际 transport 重建基线；跨 `v0.3.13.post1 → v0.3.14` 的容量与延迟结果必须单独标注，不能与旧序列直接拼接。
 
 ---
 
@@ -2960,13 +2974,13 @@ Mooncake 已适配以下硬件平台：
 
 ---
 
-> **文档版本**：基于 Mooncake `v0.3.13.post1@719735896c86b56fabec6cf3e825fb2ea640597a` 与该版本官方文档审校，2026-10-20
+> **文档版本**：基于 Mooncake `v0.3.14@e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c` 与该版本官方文档审校，2026-12-02
 >
-> **项目源码**：https://github.com/kvcache-ai/Mooncake/tree/719735896c86b56fabec6cf3e825fb2ea640597a
+> **项目源码**：https://github.com/kvcache-ai/Mooncake/tree/e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c
 >
-> **Release Notes**：https://github.com/kvcache-ai/Mooncake/releases/tag/v0.3.13.post1 | [v0.3.13 完整运行时增量](https://github.com/kvcache-ai/Mooncake/releases/tag/v0.3.13) | [v0.3.14-rc1（RC）](https://github.com/kvcache-ai/Mooncake/releases/tag/v0.3.14-rc1) | [固定 compare](https://github.com/kvcache-ai/Mooncake/compare/v0.3.12.post1...v0.3.13.post1)
+> **Release Notes**：https://github.com/kvcache-ai/Mooncake/releases/tag/v0.3.14 | [v0.3.13.post1（上一稳定基线）](https://github.com/kvcache-ai/Mooncake/releases/tag/v0.3.13.post1) | [固定 compare](https://github.com/kvcache-ai/Mooncake/compare/v0.3.13.post1...v0.3.14)
 >
-> **固定文档证据**：[Store Deployment](https://github.com/kvcache-ai/Mooncake/blob/719735896c86b56fabec6cf3e825fb2ea640597a/docs/source/deployment/mooncake-store-deployment-guide.md) | [SSD Offload](https://github.com/kvcache-ai/Mooncake/blob/719735896c86b56fabec6cf3e825fb2ea640597a/docs/source/deployment/ssd/ssd-offload.md) | [NVMe KV](https://github.com/kvcache-ai/Mooncake/blob/719735896c86b56fabec6cf3e825fb2ea640597a/docs/source/deployment/ssd/nvme-kv.md) | [Multi-tenancy](https://github.com/kvcache-ai/Mooncake/blob/719735896c86b56fabec6cf3e825fb2ea640597a/docs/source/deployment/multi-tenancy.md) | [DataProto Structured Object](https://github.com/kvcache-ai/Mooncake/blob/719735896c86b56fabec6cf3e825fb2ea640597a/docs/source/api-reference/python/dataproto-structured-object-transfer.md)
+> **固定文档证据**：[Store Deployment](https://github.com/kvcache-ai/Mooncake/blob/e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c/docs/source/deployment/mooncake-store-deployment-guide.md) | [SSD Offload](https://github.com/kvcache-ai/Mooncake/blob/e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c/docs/source/deployment/ssd/ssd-offload.md) | [NVMe KV](https://github.com/kvcache-ai/Mooncake/blob/e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c/docs/source/deployment/ssd/nvme-kv.md) | [Multi-tenancy](https://github.com/kvcache-ai/Mooncake/blob/e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c/docs/source/deployment/multi-tenancy.md) | [DataProto Structured Object](https://github.com/kvcache-ai/Mooncake/blob/e1ea5d31bb5e46ff2df9f90e7c2fbaf52fcdee8c/docs/source/api-reference/python/dataproto-structured-object-transfer.md)
 >
 > **滚动官方文档**：https://kvcache-ai.github.io/Mooncake/
 
@@ -2978,7 +2992,7 @@ Mooncake 已适配以下硬件平台：
 >
 > 基于 Dynamo 官方仓库与文档整理：<https://github.com/ai-dynamo/dynamo>
 >
-> 稳定版本基线：Dynamo `v1.5.1@2093662a4d4e5fd318732935213dde08dc7be818`；ModelExpress 章节固定到其独立稳定版 `v0.7.0@ac6d03a87a550c8188c3ed59f187b90d4f0554f5`；审校日期：2026-10-20。两个 tag 均为 lightweight tag，所列 commit 是 tag 直接指向的源码提交。未发布主线能力会单独标注，不计入对应版本的兼容承诺。
+> 稳定版本基线：Dynamo `v1.7.0@1a96a04cc606e5f36c5a473f5127cf9b860679c2`；ModelExpress 章节固定到其独立稳定版 `v0.8.0@fd606d605178db96706bfd48f50851c744501a1d`；审校日期：2026-12-02。两个 tag 均为 lightweight tag，所列 commit 是 tag 直接指向的源码提交。未发布主线能力会单独标注，不计入对应版本的兼容承诺。
 
 ---
 
@@ -3159,6 +3173,21 @@ v1.4.2 的 runtime 矩阵仍固定 SGLang `v0.5.16`、TensorRT-LLM `v1.3.0rc22`�
 | 依赖 | ModelExpress 说明更新到 v0.6.0；PyNvVideoCodec 2.2.3、FFmpeg 9.0.1 等依赖修订 | 镜像重建后需记录实际媒体库与 CUDA/driver 组合；独立 ModelExpress v0.7.0 的 CRD/传输能力仍需单独验收 |
 
 因此 v1.5.1 主要是路由恢复、多模态边界与媒体安全默认的 patch 收敛；不能把它写成 Dynamo runtime 与所有后端版本自动兼容，也不能以独立 ModelExpress v0.7.0 的能力反推 Dynamo v1.5.1 已内嵌该版本。
+
+#### 3.1.10 v1.7.0 稳定增量、破坏性变化与迁移 {#dynamo-1-10-v1-7-0-稳定增量破坏性变化与迁移}
+
+`v1.7.0@1a96a04cc606e5f36c5a473f5127cf9b860679c2` 是 lightweight tag，包含 763 个合并 PR。官方镜像组合为 SGLang `v0.5.23`、TensorRT-LLM `v1.4.0rc2`、vLLM `v0.33.0`，NIXL 为 `v1.5.0`/`v1.5.2`，UCX `v1.22.0`；这些是镜像矩阵，不是任意自组环境的兼容承诺。
+
+| 领域 | v1.7.0 稳定变化 | 升级与兼容边界 |
+|------|------------------|----------------|
+| Global Router | 新增 pool discovery、跨 pool 负载路由与 session affinity；Frontend 上报 per-pool 请求、错误和 TTFB 指标 | 多 pool 路由会改变故障域和会话粘性；必须验证 pool 失联、重连和跨 pool 限流，不能只测单 pool 吞吐 |
+| Planner | 增加 batch scheduling、pool-priority GPU budget 交换与实验性 live retune；配置可通过 `/engine/planner/config` 热更新 | 批量调度和预算交换会改变副本目标与排队；升级前要固定 SLA、pool 优先级和回退路径，实验性 retune 不计入稳定承诺 |
+| Router | 增加 deadline 队列、`kv.fetch` transfer-island 提示、worker/KV source 合并选择、`dynamo-sticky-min-load` 与镜像感知 KV 路由 | deadline 拒绝与粘性路由会改变错误率和尾延迟；报表需同时保留 accepted、rejected、timed-out 和迁移请求 |
+| Frontend / API | 增加 `/v1/audio/transcriptions`、Batch API（`/v1/files`、`/v1/batches`）、V2 parser 默认化、可选 Velo response plane | V2 parser 与响应平面会改变输出和传输形态；旧客户端、日志解析和自定义 parser 需逐项回归 |
+| Sidecar / Operator | Sidecar 支持多节点引擎、in-flight 请求迁移和引擎故障自动恢复；Operator 增加模拟部署搜索与多节点 Sidecar 模板 | 多节点 Sidecar 必须显式提供 leader/worker 角色模板；自动放置已移除，旧 manifest 会失败 |
+| 破坏性默认值 | Frontend admin 路由默认关闭并移到 `127.0.0.1:8002`；`DYN_DISABLE_FRONTEND_ADMIN_API` 失效；worker 拒绝 `--default-chat-template-kwargs`；`NATS_SERVER` 单独设置不再建立 NATS 连接；gRPC Sidecar 默认连接数 8→32；Velo 等待 60→180 秒、batch 5→2 ms；Grove `v0.2.0-beta1` 成为必需 | 这些变化会直接导致启动失败、管理面不可达或资源画像变化；升级清单必须逐项记录显式覆盖值 |
+
+迁移顺序：先升级 Grove/CRD 与 Operator，再按中间 minor 版本逐级升级；多节点 Sidecar 先补齐角色模板；前端管理面改走 loopback；最后用固定 workload 重跑路由、拒绝、迁移和尾延迟基线。
 
 ---
 
@@ -4420,7 +4449,7 @@ python -m dynamo.frontend \
 
 ModelExpress 是 Dynamo 生态里的**模型权重生命周期与冷启动加速组件**。它关注的是模型文件、权重、JIT 编译产物如何更快到达新 worker；KVBM、LMCache、FlexKV、HiCache 关注的是请求运行期间产生的 KV block 如何复用、迁移和分层存储。两者都能降低延迟或扩容成本，但服务的对象完全不同。
 
-本节固定到 ModelExpress 独立稳定版 `v0.7.0@ac6d03a87a550c8188c3ed59f187b90d4f0554f5`。v0.5.0 把任意 artifact/JIT cache transfer、accelerator backend 与 XPU、版本化 source discovery、rendezvous hashing、stale-source 处理和 engine-health-gated publication 纳入稳定版；v0.5.1 回补 TensorRT-LLM 一等集成并兼容 protobuf 6 runtime；v0.6.0 再把 RL post-training 的 reshard-refit、Prometheus 基础、S3 provider、Helm/CRD/RBAC 和异构 CUDA/XPU source 纳入正式 Release；v0.7.0 增加不可变 S3 checkpoint/delta refit、P2P-first active refit/cold start、MoE trainer-only update、拓扑/带宽/PCI affinity source selection，以及监控与 vLLM transfer engine 集成。它不是 Dynamo 的内嵌组件或强制依赖。组合部署仍需分别固定并验证 Dynamo runtime image 与 ModelExpress image/plugin，不能仅凭两个项目各自最新就推断兼容。
+本节固定到 ModelExpress 独立稳定版 `v0.8.0@fd606d605178db96706bfd48f50851c744501a1d`。v0.5.0 把任意 artifact/JIT cache transfer、accelerator backend 与 XPU、版本化 source discovery、rendezvous hashing、stale-source 处理和 engine-health-gated publication 纳入稳定版；v0.5.1 回补 TensorRT-LLM 一等集成并兼容 protobuf 6 runtime；v0.6.0 再把 RL post-training 的 reshard-refit、Prometheus 基础、S3 provider、Helm/CRD/RBAC 和异构 CUDA/XPU source 纳入正式 Release；v0.7.0 增加不可变 S3 checkpoint/delta refit、P2P-first active refit/cold start、MoE trainer-only update、拓扑/带宽/PCI affinity source selection，以及监控与 vLLM transfer engine 集成；v0.8.0 进一步加入 trainer mesh、NCCL M2N 集合传输、Azure Blob refit、MTP draft P2P 和外部 model-loading strategy 插件。它不是 Dynamo 的内嵌组件或强制依赖。组合部署仍需分别固定并验证 Dynamo runtime image 与 ModelExpress image/plugin，不能仅凭两个项目各自最新就推断兼容。
 
 ##### 3.11.9.1 v0.6.0 稳定增量与升级边界 {#dynamo-v0-6-0-稳定增量与升级边界}
 
@@ -4680,6 +4709,19 @@ ModelExpress 与 KV cache 系统可以叠加：
 
 v0.7.0 是 ModelExpress 自身的稳定 release；Dynamo v1.5.1 release 说明仍引用 ModelExpress v0.6.0，故本文不把两者标成已验证的整套兼容组合。
 
+##### 3.11.9.12 v0.8.0 稳定增量与升级边界 {#dynamo-v0-8-0-稳定增量与升级边界}
+
+`v0.8.0@fd606d605178db96706bfd48f50851c744501a1d` 是 lightweight tag，重点是把 refit 路径扩展到真实训练栈：
+
+| 领域 | v0.8.0 行为 | 操作边界 |
+|------|-------------|----------|
+| refit 性能 | 按 bounded weight group/layer window 流式 reload；delta 只重载实际变化的 vLLM module；首次 checkpoint materialization 使用 reflink；跨 trainer replica 复用传输计划 | streaming 与 delta-surgical 仍是实验性开关（`MX_REFIT_FULL_STREAMING`、`MX_REFIT_DELTA_SURGICAL`），默认关闭；不能把实验路径当作稳定 SLA |
+| trainer mesh | 权重版本绑定 trainer mesh generation；新增 NCCL M2N 集合传输路径与 per-tensor FSDP dtype | NCCL M2N 需要 NCCL ≥2.30.7 及单独安装的 `nccl4py`/`nccl-extensions`；升级要验证集合通信拓扑和失败恢复 |
+| 存储 | refit 存储从 S3 扩展到 Azure Blob，支持不可变写入与 live generator update | Azure 的 server-side publication 与 exact-version startup 仍仅支持 S3；不要把 Azure 读取能力写成完整等价迁移 |
+| MTP / 插件 | 为 vLLM、SGLang 增加 role-aware MTP draft P2P；新增 external model-loading strategy 插件与 Mooncake cache-artifact backend | 插件和 draft shard 选择依赖模型结构与 engine adapter；必须做端到端权重校验，不能只看传输成功 |
+
+v0.8.0 是 ModelExpress 自身的稳定 release；Dynamo v1.7.0 的依赖矩阵和 release 说明并不自动包含 ModelExpress v0.8.0，组合部署仍需分别锁定并验收。
+
 ---
 
 ### 3.12 实践建议 {#dynamo-实践建议}
@@ -4805,14 +4847,16 @@ helm install dynamo-platform \
 |------|------|
 | GitHub 仓库 | <https://github.com/ai-dynamo/dynamo> |
 | 官方文档 | <https://docs.nvidia.com/dynamo/> |
-| v1.5.1 Release | <https://github.com/ai-dynamo/dynamo/releases/tag/v1.5.1> |
-| v1.5.1 exact source | <https://github.com/ai-dynamo/dynamo/tree/2093662a4d4e5fd318732935213dde08dc7be818> |
+| v1.7.0 Release | <https://github.com/ai-dynamo/dynamo/releases/tag/v1.7.0> |
+| v1.7.0 exact source | <https://github.com/ai-dynamo/dynamo/tree/1a96a04cc606e5f36c5a473f5127cf9b860679c2> |
+| v1.5.1 Release（历史基线） | <https://github.com/ai-dynamo/dynamo/releases/tag/v1.5.1> |
+| v1.5.1 exact source（历史基线） | <https://github.com/ai-dynamo/dynamo/tree/2093662a4d4e5fd318732935213dde08dc7be818> |
 | v1.5.0 Release（历史基线） | <https://github.com/ai-dynamo/dynamo/releases/tag/v1.5.0> |
 | v1.5.0 exact source（历史基线） | <https://github.com/ai-dynamo/dynamo/tree/b83b1d9304ebfc624709ac46db32b1b6f1ff1615> |
 | v1.4.2 Release（补丁层） | <https://github.com/ai-dynamo/dynamo/releases/tag/v1.4.2> |
 | v1.4.1 Release（classify/pooling 与修复层） | <https://github.com/ai-dynamo/dynamo/releases/tag/v1.4.1> |
 | v1.4.0 Release（架构增量与继承边界） | <https://github.com/ai-dynamo/dynamo/releases/tag/v1.4.0> |
-| README | <https://github.com/ai-dynamo/dynamo/blob/2093662a4d4e5fd318732935213dde08dc7be818/README.md> |
+| README | <https://github.com/ai-dynamo/dynamo/blob/1a96a04cc606e5f36c5a473f5127cf9b860679c2/README.md> |
 | Overall Architecture | <https://github.com/ai-dynamo/dynamo/blob/03014943323e78feb5bd672ef08b72caea0918ac/docs/fern/pages/developer-guide/knowledge-base/concepts/system-architecture/architecture-flow.md> |
 | Disaggregated Serving | <https://github.com/ai-dynamo/dynamo/blob/03014943323e78feb5bd672ef08b72caea0918ac/docs/fern/pages/developer-guide/knowledge-base/concepts/system-architecture/disaggregated-serving.md> |
 | Router Design | <https://github.com/ai-dynamo/dynamo/blob/03014943323e78feb5bd672ef08b72caea0918ac/docs/fern/pages/developer-guide/knowledge-base/modular-components/router/router-design.md> |
@@ -4826,17 +4870,18 @@ helm install dynamo-platform \
 | SGLang HiCache | <https://github.com/ai-dynamo/dynamo/blob/03014943323e78feb5bd672ef08b72caea0918ac/docs/fern/pages/developer-guide/knowledge-base/modular-components/backends/sglang/hicache.md> |
 | SGLang HiCache Design | <https://docs.sglang.ai/advanced_features/hicache_design.html> |
 | ModelExpress GitHub | <https://github.com/ai-dynamo/modelexpress> |
-| ModelExpress v0.7.0 Release | <https://github.com/ai-dynamo/modelexpress/releases/tag/v0.7.0> |
-| ModelExpress v0.7.0 源码快照 | <https://github.com/ai-dynamo/modelexpress/tree/ac6d03a87a550c8188c3ed59f187b90d4f0554f5> |
-| ModelExpress Architecture | <https://github.com/ai-dynamo/modelexpress/blob/ac6d03a87a550c8188c3ed59f187b90d4f0554f5/docs/ARCHITECTURE.md> |
-| ModelExpress Deployment | <https://github.com/ai-dynamo/modelexpress/blob/ac6d03a87a550c8188c3ed59f187b90d4f0554f5/docs/DEPLOYMENT.md> |
-| ModelExpress Metadata | <https://github.com/ai-dynamo/modelexpress/blob/ac6d03a87a550c8188c3ed59f187b90d4f0554f5/docs/metadata.md> |
-| ModelExpress K8s Service Backend | <https://github.com/ai-dynamo/modelexpress/blob/ac6d03a87a550c8188c3ed59f187b90d4f0554f5/docs/K8S_SERVICE_BACKEND.md> |
-| ModelExpress SGLang | <https://github.com/ai-dynamo/modelexpress/blob/ac6d03a87a550c8188c3ed59f187b90d4f0554f5/docs/SGLANG.md> |
-| ModelExpress TensorRT-LLM client | <https://github.com/ai-dynamo/modelexpress/tree/ac6d03a87a550c8188c3ed59f187b90d4f0554f5/modelexpress_client/python/modelexpress/engines/trtllm> |
-| ModelExpress RL refit | <https://github.com/ai-dynamo/modelexpress/blob/ac6d03a87a550c8188c3ed59f187b90d4f0554f5/modelexpress_client/python/modelexpress/refit/README.md> |
-| Dynamo Model Cache with ModelExpress | <https://github.com/ai-dynamo/modelexpress/blob/ac6d03a87a550c8188c3ed59f187b90d4f0554f5/examples/dynamo_model_cache_k8s/README.md> |
-| Dynamo P2P Transfer with ModelExpress | <https://github.com/ai-dynamo/modelexpress/blob/ac6d03a87a550c8188c3ed59f187b90d4f0554f5/examples/dynamo_p2p_transfer_k8s/README.md> |
+| ModelExpress v0.8.0 Release | <https://github.com/ai-dynamo/modelexpress/releases/tag/v0.8.0> |
+| ModelExpress v0.8.0 源码快照 | <https://github.com/ai-dynamo/modelexpress/tree/fd606d605178db96706bfd48f50851c744501a1d> |
+| ModelExpress v0.7.0 Release（历史基线） | <https://github.com/ai-dynamo/modelexpress/releases/tag/v0.7.0> |
+| ModelExpress Architecture | <https://github.com/ai-dynamo/modelexpress/blob/fd606d605178db96706bfd48f50851c744501a1d/docs/ARCHITECTURE.md> |
+| ModelExpress Deployment | <https://github.com/ai-dynamo/modelexpress/blob/fd606d605178db96706bfd48f50851c744501a1d/docs/DEPLOYMENT.md> |
+| ModelExpress Metadata | <https://github.com/ai-dynamo/modelexpress/blob/fd606d605178db96706bfd48f50851c744501a1d/docs/metadata.md> |
+| ModelExpress K8s Service Backend | <https://github.com/ai-dynamo/modelexpress/blob/fd606d605178db96706bfd48f50851c744501a1d/docs/K8S_SERVICE_BACKEND.md> |
+| ModelExpress SGLang | <https://github.com/ai-dynamo/modelexpress/blob/fd606d605178db96706bfd48f50851c744501a1d/docs/SGLANG.md> |
+| ModelExpress TensorRT-LLM client | <https://github.com/ai-dynamo/modelexpress/tree/fd606d605178db96706bfd48f50851c744501a1d/modelexpress_client/python/modelexpress/engines/trtllm> |
+| ModelExpress RL refit | <https://github.com/ai-dynamo/modelexpress/blob/fd606d605178db96706bfd48f50851c744501a1d/modelexpress_client/python/modelexpress/refit/README.md> |
+| Dynamo Model Cache with ModelExpress | <https://github.com/ai-dynamo/modelexpress/blob/fd606d605178db96706bfd48f50851c744501a1d/examples/dynamo_model_cache_k8s/README.md> |
+| Dynamo P2P Transfer with ModelExpress | <https://github.com/ai-dynamo/modelexpress/blob/fd606d605178db96706bfd48f50851c744501a1d/examples/dynamo_p2p_transfer_k8s/README.md> |
 | Dynamo Operator | <https://github.com/ai-dynamo/dynamo/blob/03014943323e78feb5bd672ef08b72caea0918ac/docs/fern/pages/developer-guide/knowledge-base/kubernetes/kubernetes-operator/dynamo-operator.md> |
 | Kubernetes Installation | <https://github.com/ai-dynamo/dynamo/tree/03014943323e78feb5bd672ef08b72caea0918ac/docs/fern/pages/kubernetes/installation> |
 | Container Quickstart | <https://github.com/ai-dynamo/dynamo/tree/03014943323e78feb5bd672ef08b72caea0918ac#quick-start> |
@@ -4849,11 +4894,11 @@ helm install dynamo-platform \
 >
 > 面向准备做 LLM 推理服务压测、容量评估、SLO 验证、KV cache 效果验证和多框架横向对比的工程团队。
 >
-> 稳定版本基线：AIPerf `v0.13.0`、GuideLLM `v0.7.4`、inference-perf `v0.7.0`、genai-bench `v0.0.5`、SGLang `v0.5.21@e00930c5489053f26d86b179cee0d087f846acbb`、LLMPerf `v2.0`、ollama-benchmark `v0.5.4`、vLLM `v0.31.0@db9527a46873454610df6dbedf79a36d6bf1a7f6`、EvalScope `v1.13.0@498027686e6e3cf4eb32405a3fd21c65ff9237f1`；审校日期：2026-10-20。本轮复核这些 release/tag 未变化。
+> 稳定版本基线：AIPerf `v0.14.0@1f5db27cec9871aa95fb894f9c333b4102709753`、GuideLLM `v0.8.1@597bc014ef78daeb11312374022430939b611f11`、inference-perf `v0.7.1@fb31686a48d79682f761a4620101b961c5052874`、genai-bench `v0.0.5`、SGLang `v0.5.23@297e54fd105e974cdf401e5b4d20253a22c16f90`、LLMPerf `v2.0`、ollama-benchmark `v0.5.7@6329349a11451f79f0c094c6cdad1d8772ff072c`、vLLM `v0.34.0@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca`、EvalScope `v1.15.1@80b79a8c714739a3d4b745564174812cebce57dc`；审校日期：2026-12-02。各 tag 类型与 exact source 见 4.12.1；`v0.5.23`、`v0.34.0` 与 `v1.15.1` 使用 annotated tag 解引用后的源码提交。
 
-> vLLM `v0.30.1rc0` 是历史 prerelease，不替代当时的 `v0.30.0` 稳定基线；当前稳定压测基线已更新为 `v0.31.0`，历史 RC 结果仍不能与正式版容量数据混为同一序列。
+> vLLM `v0.31.0` 是上一稳定压测基线；当前基线为 `v0.34.0`。历史版本结果不能与 v0.34.0 直接拼成同一容量序列，升级后需重跑固定 workload。`v0.30.1rc0` 是更早的 prerelease，只保留为历史 RC 证据。
 
-> AIPerf 截至本审校日仍以 `v0.13.0` 为最新稳定 release；Mooncake `v0.3.14-rc1` 同样只作为 RC 证据，不替代其 `v0.3.13.post1` 稳定基线。
+> AIPerf 当前最新稳定 release 为 `v0.14.0`；SGLang `v1.0.0` 仅有 tag、没有正式 Release，按 tag-only 记录，不替代 `v0.5.23`。
 
 ---
 
@@ -4970,6 +5015,21 @@ Adaptive scale 不是离线 sweep 的同义词：它在单次 run 内用窗口�
 
 三个必须迁移的口径变化：控制钩子超时不再继承 6 小时的 `endpoint.timeout`；telemetry 字段 `dcgm_url` 更名 `telemetry_source_url`；LCB dataset load 不再传 `trust_remote_code`。旧结果与 v0.13.0 结果之间的 TPS/user、warmup 行为和 telemetry 字段不能直接拼接为同一序列；升级前先重放一次固定 workload 建立对照。
 
+#### 4.2.4.1 v0.14.0 稳定增量与迁移 {#benchmark-5-4-1-v0-14-0-稳定增量与迁移}
+
+`v0.14.0@1f5db27cec9871aa95fb894f9c333b4102709753` 是 lightweight tag，重点是把 Kubernetes 与云端点执行面补齐，并扩大 speculative decoding 覆盖：
+
+| 领域 | v0.14.0 变化 | 压测含义 |
+|------|--------------|----------|
+| Kubernetes | `aiperf-operator` Helm chart 发布到 GHCR；支持 Kubernetes 远端数据集并校验 Pod 凭据；修复 operator 生命周期问题 | 集群内执行会引入镜像、RBAC、PVC/对象存储和 Pod 调度变量；报告需记录 operator/chart 版本与数据集来源 |
+| 云端点 | 增加 AWS SigV4 请求签名与原生 SageMaker endpoint 支持 | 鉴权、区域、重试和配额会影响到达率；不能把云网关限流误判为模型吞吐 |
+| Speculative decoding | 增加 TensorRT-LLM 与 SGLang per-request acceptance adapter（与 vLLM 并列）；SPEED-Bench 支持单次运行的 per-category matrix 与 v1.1 | 三引擎的 acceptance 口径必须分别记录；跨引擎不能只按“acceptance rate”列名直接比较 |
+| 数据集 | `--input-file` 可直接读取 `hf://`、`s3://`、`https://`；新增 H CUA Perf 与 Hugging Face Mooncake trace loader | 远端数据集会引入下载延迟与版本漂移；需固定 revision/ETag 和缓存状态 |
+| 指标与 AgentX | 增加 E2E Normalized Interactivity；AgentX 增加 SemiAnalysisAI harness 与场景 preset | 新指标不能与旧 goodput/TPS 混为同一序列；AgentX 结果需保存 harness 与 preset |
+| 安全 | ffmpeg 升至 8.1.3、刷新 distroless base、拒绝 tokenizer bundle 中的 hard-link tar member | 镜像与 tokenizer 供应链仍需 SBOM/扫描；安全升级不改变指标定义 |
+
+行为变化：benchmark-suite 数据集默认改为完整跑一遍；依赖旧默认轮次的结果不能直接与新 run 合并。升级前先固定数据集 revision、执行面（本地/K8s/SageMaker）、spec-decode adapter 和轮次。
+
 #### 4.2.5 典型命令 {#benchmark-5-5-典型命令}
 
 ```bash
@@ -5061,6 +5121,19 @@ GuideLLM 是 vLLM 项目下的 SLO-aware benchmarking and evaluation platform。
 | 报告可比性 | 请求生命周期和 token event 的窗口语义被明确分开 | 报告必须记录 GuideLLM exact version、warmup/cooldown 配置和实际 measured duration；升级后应重建容量基线 |
 
 这是一项计量正确性变化，不表示被测服务本身变快或变慢。对严格回归，建议同时保留原始请求时间戳、token event 和窗口配置，并在同一 v0.7.4 客户端上重跑对照组。
+
+#### 4.3.5.1 v0.8.1 增量与迁移 {#benchmark-6-5-1-v0-8-1-增量与迁移}
+
+`v0.8.1@597bc014ef78daeb11312374022430939b611f11` 是 lightweight tag，也是上一轮审校日之前已发布但未纳入的稳定版。本轮同步的主要变化：
+
+| 领域 | v0.8.1 行为 | 对压测的影响 |
+|------|-------------|--------------|
+| knee detection | 新增 knee 检测 profile，按并发扫描找输出 token 吞吐拐点 | 拐点是算法结果，不是统一 SLO 结论；必须保存 profile、扫描范围和判定参数 |
+| 运行状态 | 增加 `compile` 状态，表示 cooldown 后仍在汇总统计 | 控制台看到 cooldown 结束不等于报告已完成；自动化必须等待 terminal 状态 |
+| warning system | 基于运行时统计生成警告：生成延迟相对 TTFB 过高、首轮 dispatch 延迟、trace 数据集未完全加载等 | 警告是数据质量信号；带警告的结果不能静默当作有效容量数据 |
+| 参数形态 | 在 `--profile` 内直接写 strategy/list 参数的旧形态进入 deprecation，改用 `--override profile.<name>` | 旧脚本仍可运行但会产生弃用警告；升级后应迁移命令行和配置文件 |
+
+跨 v0.7.4 比较仍需固定 token source、warmup/cooldown、数据集和 measured duration；knee 检测新增的是扫描方式，不改变 TTFT/TPOT 的底层定义。
 
 #### 4.3.6 典型命令 {#benchmark-6-6-典型命令}
 
@@ -5162,6 +5235,20 @@ inference-perf 来自 Kubernetes SIG 生态，目标是做生产规模 GenAI inf
 | 失败与重试 | pre-response transport fault 使用有界重试，stage teardown 有界且超时仍产出报告；session replay failure cause 进入报告 | 重试会增加实际请求量，应同时报告 logical request 与 wire attempt；超时报告不是完整成功 run |
 
 本版还可输出 llm-d-benchmark v0.2 partial report、按配置采集 runtime Prometheus metrics，并提供自动报告校验。它改善的是负载生成与证据完整性；不同 server、token source 或 retry 策略仍不能只因 schema 相同就视为公平横评。
+
+#### 4.4.4.1 v0.7.1 增量与迁移 {#benchmark-7-4-1-v0-7-1-增量与迁移}
+
+`v0.7.1@fb31686a48d79682f761a4620101b961c5052874` 是 lightweight tag，新增能力集中在 workload/协议覆盖与报告可信度：
+
+| 领域 | v0.7.1 变化 | 压测含义 |
+|------|--------------|----------|
+| 协议与 API | 支持 embeddings、rerank、SGLang 原生 `/generate`、OpenAI Batch API 与 `load.type: batch` | 非 chat completion 的 endpoint 有不同计费、批处理和错误语义；不能与 chat 吞吐混算 |
+| 运行时指标 | 把 runtime metrics 接入 run，增加首批 metric set，并让 `/metrics` 在 run 结束后继续可用（opt-in） | 服务端指标需与客户端请求/响应窗口对齐；默认关闭时不要假设有 runtime 证据 |
+| trace 与会话 | 支持 zstd trace、S3 兼容对象存储中的 OTel/wire trace、按 duration 限制 session-replay stage、per-stream session ID | 压缩、远端读取和 stage 截断会改变实际负载；报告要记录 trace revision、解压后大小和截断策略 |
+| 表达式与分析 | 增加 `numeric/expression`、PromQL 风格 measured terms 与 `--analyze` 标签/rate/latency stat | 自定义表达式必须保存完整配置；不同表达式的“goodput”不能直接横向比较 |
+| 计量修正 | reasoning token 纳入 TTFT/TPOT/ITL 并增加 time to first output token；200 携带错误 payload 记为失败；修复 SSE 行尾/字段解析、模型发现鉴权和凭据日志 | 这些修复会改变失败率、首 token 与 token 计数；跨 v0.7.0 结果必须重新建立基线 |
+
+升级动作：先核对 endpoint 类型、trace 格式、stage 限制和 metric 表达式，再重跑固定 workload；凭据已从日志/配置中脱敏，不能依赖旧日志字段做审计。
 
 #### 4.4.5 典型命令 {#benchmark-7-5-典型命令}
 
@@ -5586,7 +5673,7 @@ SGLang `v0.5.20` 是 annotated tag，正文使用解引用后的 source commit `
 
 #### 4.6.11 v0.5.21 服务能力与压测边界 {#benchmark-9-11-v0-5-21-服务能力与压测边界}
 
-SGLang `v0.5.21` 是 annotated tag，正文使用解引用后的 source commit `e00930c5489053f26d86b179cee0d087f846acbb`（tag object `7337b278` 仅作类型证据）。该 release 是当前稳定压测基线，不能与前一版报告不加说明地拼接：
+SGLang `v0.5.21` 是 annotated tag，正文使用解引用后的 source commit `e00930c5489053f26d86b179cee0d087f846acbb`（tag object `7337b278` 仅作类型证据）。该 release 是上一稳定压测基线，不能与前一版报告不加说明地拼接：
 
 | 领域 | v0.5.21 稳定变化 | 压测/运维影响 |
 |------|------------------|----------------|
@@ -5596,6 +5683,20 @@ SGLang `v0.5.21` 是 annotated tag，正文使用解引用后的 source commit `
 | 依赖/安装 | 提供对应 release 安装路径及 CUDA 13 组合 | 镜像、CUDA/driver、编译缓存和 kernel 版本应写入 manifest；旧 wheel 或缓存不可直接视为可复用 |
 
 升级动作：先对 prefix cache 命中/未命中、PD role switch、`/v1/decisions`/`/v1/score` 和已有 OpenAI-compatible endpoint 做 smoke test，再重建 TTFT、ITL、TPOT、goodput 曲线；本节不把 release 中新增模型的性能宣传数字当成本地承诺。
+
+#### 4.6.11.1 v0.5.23 服务能力与压测边界 {#benchmark-9-11-1-v0-5-23-服务能力与压测边界}
+
+SGLang `v0.5.23` 是 annotated tag（tag object `7df5dd09bc2f0e7e1509a1f7c2a40dff00ad8a01`），正文使用解引用后的 source commit `297e54fd105e974cdf401e5b4d20253a22c16f90`。该 release 包含 1007 个 PR，是当前稳定压测基线：
+
+| 领域 | v0.5.23 稳定变化 | 压测/运维影响 |
+|------|------------------|----------------|
+| 模型与低延迟 | DeepSeek-V4.1 在 GB300 的 prefill/首 token 优化；可选 NVIDIA megakernel 与 AMD monokernel 低延迟插件；MoE 首 token 优化 | 低延迟插件是 opt-in，必须单独记录启用状态；官方百分比不能直接当成本地容量承诺 |
+| MoE 与内存 | Paged Experts（opt-in）支持超过 GPU 显存的 MoE 单卡运行；量化 MoE 上的 LoRA engine（opt-in） | offload/分页会改变显存、带宽和尾延迟；报告必须区分 resident 与 paged 工作点 |
+| 平台 | 通过 SGLang-TorchTPU 支持 Google TPU7x；CUDA 13、ROCm MI35x/MI30x、Intel GPU/CPU 镜像 | 不同平台镜像的 kernel、量化和并行能力不同；不能跨平台复用同一组调优参数 |
+| KV / cache | MLA decode context parallelism 可将 prefix cache 放入 HiCache file-based L3 | L3 命中、文件系统和并发 DCP 会共同影响 TTFT；必须固定 cache backend、路径和冷/热状态 |
+| 安装 | 官方要求 `uv pip install --prerelease=allow sglang==0.5.23`，并给出分平台镜像 | 依赖解析允许 prerelease；镜像 digest、CUDA/driver 和编译缓存需写入 manifest |
+
+补充边界：SGLang `v1.0.0`（annotated tag `c770359…` → `168f85b…`）只有 tag、没有正式 GitHub Release，按 tag-only 记录，不替代 `v0.5.23`。升级动作：先验证低延迟插件、Paged Experts、量化 MoE LoRA、HiCache L3 和 DCP 组合，再重建 TTFT、ITL 与 goodput 曲线。
 
 ---
 
@@ -5690,6 +5791,10 @@ llm_benchmark run --custombenchmark=path/to/custombenchmarkmodels.yml
 
 `v0.5.4@9e441efe48756928e453ff26694d6e5af1a9c71d`（lightweight tag）只有一项行为变化：每个模型的 benchmark 循环结束后无条件调用 `stop_model(ollamabin, model_name)`。此前模型可能停留在内存中，后续模型的显存/内存占用与吞吐会被前一个模型污染。多模型顺序扫描的对比必须注明所用版本：v0.5.4 之前的“后续模型变慢”可能是残留占用而不是模型本身差异；该修复不改变单模型 workload 与 tokens/s 计算口径。
 
+#### 4.8.4.1 v0.5.7 提示词隔离边界 {#benchmark-11-4-1-v0-5-7-提示词隔离边界}
+
+`v0.5.7@6329349a11451f79f0c094c6cdad1d8772ff072c` 是 lightweight tag，修改变更集中在 benchmark prompt 与 Ollama options 的隔离：prompt 不再混入 options 对象，避免自定义选项影响基准输入。它不改变 tokens/s 计算、模型卸载或并发模型；跨 v0.5.4 的多模型扫描仍应保留模型卸载结论，并在 v0.5.7 上重放同一 prompt/option 组合。
+
 #### 4.8.5 适用场景与限制 {#benchmark-11-5-适用场景与限制}
 
 | 类型 | 说明 |
@@ -5704,7 +5809,7 @@ llm_benchmark run --custombenchmark=path/to/custombenchmarkmodels.yml
 
 #### 4.9.1 定位 {#benchmark-12-1-定位}
 
-vLLM 的 `benchmarks/` 目录是 vLLM 自带的性能测试工具集合。本文固定到 `v0.31.0@db9527a46873454610df6dbedf79a36d6bf1a7f6`；该 lightweight tag 直接指向所列 commit。默认 benchmark 仍通过 Python CLI 使用：
+vLLM 的 `benchmarks/` 目录是 vLLM 自带的性能测试工具集合。本文固定到 `v0.34.0@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca`；该 annotated tag 使用解引用后的 source commit。默认 benchmark 仍通过 Python CLI 使用：
 
 ```bash
 vllm bench serve
@@ -5842,7 +5947,7 @@ v0.30.0 的 benchmark 入口（`vllm bench serve/latency/throughput`）不变，
 
 #### 4.9.7.1 v0.31.0 服务能力与压测边界 {#benchmark-12-7-1-v0-31-0-服务能力与压测边界}
 
-vLLM `v0.31.0@db9527a46873454610df6dbedf79a36d6bf1a7f6` 为 lightweight tag。release 重点落在 DeepSeek-V4.1 Flash/SM100、`vllm preload` 权重缓存 daemon 与 snapshot、MRV2/speculative decoding、大规模 serving 和 scheduler controls；这些能力会改变启动、显存和排队工作点：
+vLLM `v0.31.0@db9527a46873454610df6dbedf79a36d6bf1a7f6` 为上一稳定基线的 lightweight tag。release 重点落在 DeepSeek-V4.1 Flash/SM100、`vllm preload` 权重缓存 daemon 与 snapshot、MRV2/speculative decoding、大规模 serving 和 scheduler controls；这些能力会改变启动、显存和排队工作点：
 
 | 领域 | v0.31.0 稳定变化 | 压测/升级影响 |
 |------|------------------|----------------|
@@ -5851,6 +5956,20 @@ vLLM `v0.31.0@db9527a46873454610df6dbedf79a36d6bf1a7f6` 为 lightweight tag。re
 | 大规模 serving | 增强大规模部署路径和调度控制（含 active sequence 等限制） | admission/排队边界会改变，报告需同时保留 accepted、rejected、failed 和尾延迟 |
 
 从 v0.30.0 升级时，应重新验证启动参数、权重缓存、MRV2 fallback、speculative decode、scheduler limit 和多模态模型路径；release 新能力不自动改变本文公共指标定义。
+
+#### 4.9.7.2 v0.34.0 服务能力与破坏性变化 {#benchmark-12-7-2-v0-34-0-服务能力与破坏性变化}
+
+vLLM `v0.34.0` 是 annotated tag（tag object `0c57b4195da4a6b69a7725908e428053e51e51b8`），正文使用解引用后的 source commit `62d4bc3c7e33b1b6c906e233e6af2d3506c482ca`。它是当前稳定压测基线，包含 1061 个提交：
+
+| 领域 | v0.34.0 变化 | 压测/升级影响 |
+|------|--------------|----------------|
+| KV cache | Extensible KV cache 默认开启，按 warmup 后实际空闲显存确定容量；`gpu_memory_utilization` 默认 1.0 | 大多数部署应移除显式 `gpu_memory_utilization`；缓存变大可能降低高并发 TTFT，同时提高部分模型 per-token TPOT，需重测工作点 |
+| Runner | Model Runner V1 移除，V2 成为唯一 GPU runner；`VLLM_USE_V2_MODEL_RUNNER=0` 会启动失败 | 自定义 logits processor 必须迁到 V2 路径；旧启动参数会硬失败 |
+| 默认值 | 默认 `--block-size` 16→64；ROCm 7.2 artifact 移除，改用 ROCm 10.0；要求 `huggingface_hub>=2.0.0` | block size 影响缓存粒度和显存；ROCm 与依赖约束需重做镜像矩阵 |
+| 量化/模型 | QuTLASS/`fp_quant` 移除；Marlin W4A8 移除，改用 `--quantization humming`；Keye-VL/Keye-VL-1.5 移除；新增 Mistral Large 4、MiniMax-M3.1-Flash 等 10 个模型 | 旧 checkpoint 可能无法加载；模型/量化组合必须逐项验证，不能只按版本号替换 |
+| 性能 | Blackwell/MI355X 的 decode、GLM-5.3-Flash 吞吐和长 prompt TTFT 优化 | 官方加速比是特定配置结果；仍需在本地 GPU、并行度和负载下重测 |
+
+升级动作：先移除 V1 runner 依赖、固定 block size 与 KV cache 策略、更新 ROCm/依赖镜像，再重跑冷启动、KV cache 容量、TPOT/TTFT 和量化模型回归。v0.34.0 的结果不能与 v0.31.0 的容量曲线直接拼接。
 
 #### 4.9.8 适用场景与限制 {#benchmark-12-8-适用场景与限制}
 
@@ -5963,6 +6082,20 @@ HTML 报告还同步 console theme，并避免在未配置 visualizer 时为每�
 | 分数与报告 | 修正多项 score/metric 与报告行为 | v1.12.0 及更早结果不能直接复用为 v1.13.0 的评测结论，升级后应重跑关键基准 |
 
 升级动作：先验证已有任务的 dataset/metric schema 和 report parser，再补跑新 benchmark；官方升级说明已明确版本变化会影响旧结果与 review 的直接复用。
+
+#### 4.10.6.2 v1.15.1 评测覆盖与升级边界 {#benchmark-13-6-2-v1-15-1-评测覆盖与升级边界}
+
+EvalScope `v1.15.1` 是 annotated tag（tag object `b0a24105ade417facb90175e6c1980d8e7c7b717`），正文使用解引用后的 source commit `80b79a8c714739a3d4b745564174812cebce57dc`。从 `v1.13.0` 到 `v1.15.1`，需重点关注：
+
+| 领域 | v1.14—v1.15 变化 | 评测影响 |
+|------|------------------|----------|
+| 数据集 | 增加 BBEH、HLE-Diamond、Global-MMLU/Global-MMLU-Lite/MMLU-Indic、IndicGenBench，以及 CVTG-2K、LongText-Bench、Qwen-Image-Bench、DPG-Bench 等图像评测 | 数据集版本、语言/文化分区和视觉裁判模型必须写入结果元数据；不同裁判下的分数不可直接比较 |
+| 诊断 | 增加 `facts` 事实分析和显式模型驱动的 `diagnose`，把模型解释与官方结果分开展示 | 诊断输出是有引用的分析建议，不替代 benchmark 分数；启用模型诊断会增加调用预算 |
+| CLI / 报告 | `benchmark-info --list --format json/markdown`、结构化 `primary_metric`、UTF-8 BOM 与模型路径修复 | 报告消费方需按新 schema 解析；旧脚本不要依赖未结构化的默认文本 |
+| 行为变化 | `limit=0`/`0.0` 现在表示零样本；全量评测需省略 `--limit` 或使用 `limit=None`；原生 DashScope 压测插件移除，改用 OpenAI-compatible API | 旧命令可能从“全量”变成“零样本”；DashScope 压测配置必须迁移 |
+| BFCL / 评分 | BFCL 升级到 `bfcl-eval==2026.3.23`，v4 汇总按完整类别计数；OCRBench v2、RefCOCO IoU、NER、ASR WER 等修复 | 评分口径变化会影响历史对比；需要新输出目录重跑，不能只复用旧分数 |
+
+升级动作：先迁移 `limit` 与 DashScope 配置，固定 benchmark 名称/版本/裁判模型，再用新输出目录重跑关键基准；v1.13.0 及更早的分数不能直接拼接为 v1.15.1 的结论。
 
 #### 4.10.7 典型命令 {#benchmark-13-7-典型命令}
 
@@ -6181,21 +6314,39 @@ python3 -m sglang.benchmark.serving \
 
 | 工具 | Release | 提交 |
 |------|---------|------|
-| AIPerf | `v0.13.0` | `794f8bb75f8582f22e412d7e650fc71ca2a3d21a` |
-| GuideLLM | `v0.7.4` | `291a6e609c3eb52d6eadcedecc7a056e396cd5eb` |
-| inference-perf | `v0.7.0` | `5804ea6b7ebd2bfceff29cf113311ed3af95146e` |
+| AIPerf | `v0.14.0` | `1f5db27cec9871aa95fb894f9c333b4102709753` |
+| GuideLLM | `v0.8.1` | `597bc014ef78daeb11312374022430939b611f11` |
+| inference-perf | `v0.7.1` | `fb31686a48d79682f761a4620101b961c5052874` |
 | genai-bench | `v0.0.5` | `4f873e03719c947a101647c6646954d5ebc3d35b` |
-| SGLang Bench | `v0.5.21` | `e00930c5489053f26d86b179cee0d087f846acbb` |
+| SGLang Bench | `v0.5.23` | `297e54fd105e974cdf401e5b4d20253a22c16f90` |
 | LLMPerf | `v2.0` | `1eac866f91773bff401f96e74c1cf20c38778329` |
-| ollama-benchmark | `v0.5.4` | `9e441efe48756928e453ff26694d6e5af1a9c71d` |
-| vLLM Bench | `v0.31.0` | `db9527a46873454610df6dbedf79a36d6bf1a7f6` |
-| EvalScope | `v1.13.0` | `498027686e6e3cf4eb32405a3fd21c65ff9237f1` |
+| ollama-benchmark | `v0.5.7` | `6329349a11451f79f0c094c6cdad1d8772ff072c` |
+| vLLM Bench | `v0.34.0` | `62d4bc3c7e33b1b6c906e233e6af2d3506c482ca` |
+| EvalScope | `v1.15.1` | `80b79a8c714739a3d4b745564174812cebce57dc` |
 
 #### 4.12.2 关键参考 {#benchmark-a-2-关键参考}
 
 | 主题 | 链接 |
 |------|------|
-| AIPerf v0.13.0 Release | <https://github.com/ai-dynamo/aiperf/releases/tag/v0.13.0> |
+| AIPerf v0.14.0 Release | <https://github.com/ai-dynamo/aiperf/releases/tag/v0.14.0> |
+| AIPerf v0.14.0 exact source | <https://github.com/ai-dynamo/aiperf/tree/1f5db27cec9871aa95fb894f9c333b4102709753> |
+| GuideLLM v0.8.1 Release | <https://github.com/vllm-project/guidellm/releases/tag/v0.8.1> |
+| GuideLLM v0.8.1 exact source | <https://github.com/vllm-project/guidellm/tree/597bc014ef78daeb11312374022430939b611f11> |
+| inference-perf v0.7.1 Release | <https://github.com/kubernetes-sigs/inference-perf/releases/tag/v0.7.1> |
+| inference-perf v0.7.1 exact source | <https://github.com/kubernetes-sigs/inference-perf/tree/fb31686a48d79682f761a4620101b961c5052874> |
+| SGLang v0.5.23 Release | <https://github.com/sgl-project/sglang/releases/tag/v0.5.23> |
+| SGLang v0.5.23 tag object | <https://github.com/sgl-project/sglang/tree/7df5dd09bc2f0e7e1509a1f7c2a40dff00ad8a01> |
+| SGLang v0.5.23 exact source | <https://github.com/sgl-project/sglang/tree/297e54fd105e974cdf401e5b4d20253a22c16f90> |
+| SGLang v1.0.0 tag-only（非 Release） | <https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1> |
+| ollama-benchmark v0.5.7 Release | <https://github.com/aidatatools/ollama-benchmark/releases/tag/v0.5.7> |
+| ollama-benchmark v0.5.7 exact source | <https://github.com/aidatatools/ollama-benchmark/tree/6329349a11451f79f0c094c6cdad1d8772ff072c> |
+| vLLM v0.34.0 Release | <https://github.com/vllm-project/vllm/releases/tag/v0.34.0> |
+| vLLM v0.34.0 tag object | <https://github.com/vllm-project/vllm/tree/0c57b4195da4a6b69a7725908e428053e51e51b8> |
+| vLLM v0.34.0 exact source | <https://github.com/vllm-project/vllm/tree/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca> |
+| EvalScope v1.15.1 Release | <https://github.com/modelscope/evalscope/releases/tag/v1.15.1> |
+| EvalScope v1.15.1 tag object | <https://github.com/modelscope/evalscope/tree/b0a24105ade417facb90175e6c1980d8e7c7b717> |
+| EvalScope v1.15.1 exact source | <https://github.com/modelscope/evalscope/tree/80b79a8c714739a3d4b745564174812cebce57dc> |
+| AIPerf v0.13.0 Release（历史基线） | <https://github.com/ai-dynamo/aiperf/releases/tag/v0.13.0> |
 | AIPerf README | <https://github.com/ai-dynamo/aiperf/blob/794f8bb75f8582f22e412d7e650fc71ca2a3d21a/README.md> |
 | AIPerf AgentX | <https://github.com/ai-dynamo/aiperf/blob/794f8bb75f8582f22e412d7e650fc71ca2a3d21a/docs/tutorials/agentx-mvp.md> |
 | AIPerf Anthropic Messages | <https://github.com/ai-dynamo/aiperf/blob/794f8bb75f8582f22e412d7e650fc71ca2a3d21a/docs/tutorials/anthropic-messages-endpoint.md> |
@@ -6264,6 +6415,12 @@ python3 -m sglang.benchmark.serving \
 - vLLM v0.30.0 benchmark 目录：<https://github.com/vllm-project/vllm/tree/ced6857afa0ea7b2e3f0846a62e1394e90f15607/benchmarks>
 - vLLM v0.30.0 CLI：<https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/docs/benchmarking/cli.md>
 - vLLM v0.30.0 Rust benchmark：<https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/rust/src/bench/README.md>
+- Mooncake v0.3.13.post1 Store Deployment（历史证据）：<https://github.com/kvcache-ai/Mooncake/blob/719735896c86b56fabec6cf3e825fb2ea640597a/docs/source/deployment/mooncake-store-deployment-guide.md>
+- Mooncake v0.3.13.post1 SSD Offload（历史证据）：<https://github.com/kvcache-ai/Mooncake/blob/719735896c86b56fabec6cf3e825fb2ea640597a/docs/source/deployment/ssd/ssd-offload.md>
+- Mooncake v0.3.13.post1 NVMe KV（历史证据）：<https://github.com/kvcache-ai/Mooncake/blob/719735896c86b56fabec6cf3e825fb2ea640597a/docs/source/deployment/ssd/nvme-kv.md>
+- Mooncake v0.3.13.post1 Multi-tenancy（历史证据）：<https://github.com/kvcache-ai/Mooncake/blob/719735896c86b56fabec6cf3e825fb2ea640597a/docs/source/deployment/multi-tenancy.md>
+- Mooncake v0.3.13.post1 DataProto Structured Object（历史证据）：<https://github.com/kvcache-ai/Mooncake/blob/719735896c86b56fabec6cf3e825fb2ea640597a/docs/source/api-reference/python/dataproto-structured-object-transfer.md>
+- Mooncake v0.3.12.post1...v0.3.13.post1 compare（历史证据）：<https://github.com/kvcache-ai/Mooncake/compare/v0.3.12.post1...v0.3.13.post1>
 
 ## 第5篇：组合架构与选型 {#inference-selection}
 
